@@ -25,7 +25,12 @@
  *  });
  * ```
  */
+import { createApp } from "vue";
+import App from "./App.vue";
+import "./index.css";
+import SvgIcon from "./components/SvgIcon/index.vue";
 
-import './index.css';
+const app = createApp(App);
+app.component("SvgIcon", SvgIcon);
 
-console.log('👋 This message is being logged by "renderer.ts", included via Vite');
+app.mount("#app");
