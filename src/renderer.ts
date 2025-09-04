@@ -28,9 +28,9 @@
 import { createApp } from "vue";
 import App from "./App.vue";
 import "./index.css";
-import SvgIcon from "./components/SvgIcon/index.vue";
-
+import SvgIcon from "@/components/SvgIcon/index.vue";
+import router from "@/router/index.ts"
 const app = createApp(App);
 app.component("SvgIcon", SvgIcon);
-
+app.use(router)
 app.mount("#app");

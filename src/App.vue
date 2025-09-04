@@ -1,6 +1,7 @@
 <template>
-    <div>
-        <h1>Hello World</h1>
-        <SvgIcon name="home" />
-    </div>
+    <Layout></Layout>
 </template>
+
+<script setup lang="ts">
+import Layout from "./layout/index.vue";
+</script>
