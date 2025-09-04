@@ -1,7 +1,7 @@
 <template>
-    <Layout></Layout>
+    <router-view />
 </template>
 
 <script setup lang="ts">
-import Layout from "./layout/index.vue";
+// App.vue 现在使用 router-view 来渲染路由组件
 </script>
