@@ -1,7 +1,7 @@
 <template>
-    <div class="layout w-[100vw] h-[100vh] flex flex-col">
+    <div class="layout w-[100vw] h-[100vh] overflow-hidden flex flex-col">
         <div
-            class="layout-header w-full h-16 flex justify-between items-center px-4 overflow-hidden shadow-md z-10">
+            class="layout-header w-full flex justify-between items-center px-4 shadow-md z-10">
             <div class="header-logo">
                 <svg
                     width="40"
@@ -26,7 +26,7 @@
                 </div>
             </div>
         </div>
-        <main class="h-full layout-content flex-1 bg-main-bg bg-[var(--color-base-300)]">
+        <main class="h-full layout-content flex-1 bg-main-bg bg-[var(--color-base-300)] overflow-y-auto">
             <router-view />
         </main>
     </div>
