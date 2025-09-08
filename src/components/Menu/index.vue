@@ -1,19 +1,21 @@
 <template>
     <div>
-        <ul class="menu menu-horizontal bg-base-200">
-            <li :class="liClass(item)" v-for="item in items" :key="item.key" @click="handleSelect(item)">
-                <a>{{ item.label }}</a>
+        <ul class="menu menu-horizontal">
+            <li class="mx-2" v-for="item in items" :key="item.key" @click="handleSelect(item)">
+                <a :class="liClass(item)">{{ item.label }}</a>
             </li>
         </ul>
     </div>
 </template>
 <script setup lang="ts">
-import { ref, toRefs, computed } from 'vue';
+import { toRefs, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import { MenuProps, MenuEmits, MenuItem } from "./index";
 
 const props = defineProps<MenuProps>();
 const emit = defineEmits<MenuEmits>();
 const { activeKey, items } = toRefs(props);
+const router = useRouter();
 
 const liClass = function(item: MenuItem) {
     let classes = ['menu-item'];
@@ -26,4 +28,13 @@ const liClass = function(item: MenuItem) {
 const handleSelect = function(item: MenuItem) {
     emit('select', item);
 }
+
+watch(() => router.currentRoute.value.path, (newPath) => {
+    activeKey.value = newPath;
+});
 </script>
+<style scoped>
+.menu-active {
+    background-color: var(--color-primary);
+}
+</style>

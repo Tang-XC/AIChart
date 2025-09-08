@@ -4,8 +4,7 @@
         :style="iconStyle"
         v-html="svgContent"
         @load="handleLoad"
-        @error="handleError"
-    ></div>
+        @error="handleError"></div>
 </template>
 
 <script setup lang="ts">
@@ -13,8 +12,7 @@ import { computed, ref, watch, onMounted } from "vue";
 import type { SvgIconProps, SvgIconEmits } from "./type";
 
 // 定义组件属性
-interface Props extends SvgIconProps {}
-const props = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<SvgIconProps>(), {
     color: "",
     size: "1em",
     class: "",
@@ -35,7 +33,6 @@ const customClass = computed(() => {
     if (props.class) classes.push(props.class);
     if (isLoading.value) classes.push("svg-icon--loading");
     if (hasError.value) classes.push("svg-icon--error");
-    console.log(classes.join(" "));
     return classes.join(" ");
 });
 
@@ -65,7 +62,9 @@ const loadSvgIcon = async (iconName: string) => {
         hasError.value = false;
 
         const svg = await loadSvgFromAssets(iconName);
-        svgContent.value = svg;
+        // 处理SVG内容，将固定的fill颜色替换为currentColor
+        const processedSvg = processSvgContent(svg);
+        svgContent.value = processedSvg;
         handleLoad();
     } catch (error) {
         console.error(`Failed to load SVG icon: ${iconName}`, error);
@@ -92,14 +91,20 @@ const loadSvgFromAssets = async (iconName: string): Promise<string> => {
     }
 };
 
+// 处理SVG内容，将固定的fill颜色替换为currentColor
+const processSvgContent = (svgContent: string): string => {
+    // 将固定的fill颜色值替换为currentColor，以便通过CSS控制颜色
+    return props.color !== '' ? svgContent.replace(/fill="[^"]*"/g, 'fill="currentColor"') : svgContent;
+};
+
 // 获取默认SVG（当图标加载失败时显示）
 const getDefaultSvg = (iconName: string): string => {
     return `
     <svg viewBox="0 0 24 24" fill="currentColor">
-      <rect x="2" y="2" width="20" height="20" rx="2" ry="2" fill="none" stroke="currentColor" stroke-width="2"/>
-      <text x="12" y="16" text-anchor="middle" font-size="12" fill="currentColor">?</text>
+        <rect x="2" y="2" width="20" height="20" rx="2" ry="2" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="12" y="16" text-anchor="middle" font-size="12" fill="currentColor">?</text>
     </svg>
-  `;
+`;
 };
 
 // 事件处理

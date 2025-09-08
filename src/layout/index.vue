@@ -26,7 +26,7 @@
                 </div>
             </div>
         </div>
-        <main class="h-full layout-content flex-1 bg-main-bg bg-[var(--color-base-300)] overflow-y-auto">
+        <main class="h-full layout-content flex-1 bg-main-bg bg-[var(--color-base-200)] overflow-y-auto">
             <router-view />
         </main>
     </div>
