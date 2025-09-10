@@ -1,7 +1,9 @@
 import { createRouter, createWebHistory } from "vue-router";
-import Layout from "../layout/index.vue";
-import Chat from "../views/chat/index.vue";
-import Task from "../views/task/index.vue";
+import Layout from "@/layout/index.vue";
+import Tutorial from "@/views/tutorial/index.vue";
+import Chat from "@/views/chat/index.vue";
+import Task from "@/views/task/index.vue";
+import { useAppStore } from "@/store/app";
 
 const router = createRouter({
     history: createWebHistory(),
@@ -16,20 +18,37 @@ const router = createRouter({
                     name: "Chat",
                     component: Chat,
                     meta: {
-                        title: "聊天"
-                    }
+                        title: "聊天",
+                    },
                 },
                 {
                     path: "task",
-                    name: "Task", 
+                    name: "Task",
                     component: Task,
                     meta: {
-                        title: "任务"
-                    }
-                }
-            ]
-        }
+                        title: "任务",
+                    },
+                },
+            ],
+        },
+        {
+            path: "/tutorial",
+            name: "Tutorial",
+            component: Tutorial,
+            meta: {
+                title: "开始",
+            },
+        },
     ],
+});
+router.beforeEach(async (to, from, next) => {
+    const { getUserInfo } = useAppStore();
+    const user = await getUserInfo();
+    if (!user && to.path !== "/tutorial") {
+        next("/tutorial");
+    } else {
+        next();
+    }
 });
 
 export default router;

@@ -1,0 +1,100 @@
+import { DatabaseConfig } from "../types/database";
+export class DatabaseManager {
+    private dbName: string;
+    private version: number;
+    private db: IDBDatabase | null = null;
+    private config: DatabaseConfig;
+    constructor(config: DatabaseConfig) {
+        this.config = config;
+        this.dbName = config.name;
+        this.version = config.version;
+    }
+    // 初始化数据库
+    async init(): Promise<void> {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open(this.dbName, this.version);
+            // 失败的回调
+            request.onerror = () => reject(request.error);
+            // 成功的回调
+            request.onsuccess = () => {
+                this.db = request.result;
+                resolve();
+            };
+            // 数据库升级
+            request.onupgradeneeded = (evt) => {
+                const db = (evt.target as IDBOpenDBRequest).result;
+                this.createStores(db);
+            };
+        });
+    }
+    // 创建存储对象
+    private createStores(db: IDBDatabase): void {
+        this.config.stores.forEach((storeConfig) => {
+            // 如果数据库中不存在该存储对象，则创建
+            if (!db.objectStoreNames.contains(storeConfig.name)) {
+                // 创建存储对象
+                const store = db.createObjectStore(storeConfig.name, {
+                    keyPath: storeConfig.keyPath,
+                    autoIncrement: storeConfig.autoIncrement,
+                });
+                storeConfig.indexes?.forEach((indexConfig) => {
+                    // 创建索引
+                    store.createIndex(indexConfig.name, indexConfig.keyPath, {
+                        unique: indexConfig.unique,
+                    });
+                });
+            }
+        });
+    }
+    // 通用数据操作方法
+    private async withTransaction<T>(
+        storeName: string,
+        mode: IDBTransactionMode, // 事务模式
+        operation: (store: IDBObjectStore) => IDBRequest<T>
+    ): Promise<T> {
+        if (!this.db){
+            throw new Error('Database not initialized')
+        }
+        return new Promise((resolve,reject)=>{
+            // 创建事务,参数1:存储对象,参数2:事务模式
+            const transaction = this.db!.transaction([storeName],mode);
+
+            // 获取存储对象
+            const store = transaction.objectStore(storeName);
+            const request = operation(store);
+            request.onsuccess = () => resolve(request.result)
+            request.onerror = () => reject(request.error)
+        })
+    }
+
+    async add<T>(storeName: string, data: T): Promise<void> {
+        await this.withTransaction(storeName,'readwrite',(store)=>store.add(data))
+    }
+    async get<T>(storeName:string,key:IDBValidKey):Promise<T | undefined> {
+        return await this.withTransaction(storeName,'readonly',(store)=>store.get(key))
+    }
+    async update<T>(storeName:string,data:T):Promise<void> {
+        await this.withTransaction(storeName,'readwrite',(store)=>store.put(data))
+    }
+    async delete(storeName:string,key:IDBValidKey):Promise<void> {
+        await this.withTransaction(storeName, 'readwrite',(store)=>store.delete(key))
+    }
+    async getAll<T>(storeName:string):Promise<T[]> {
+        return await this.withTransaction(storeName,'readonly',(store)=>store.getAll())
+    }
+    async getByIndex<T>(storeName:string,indexName:string,key:IDBValidKey):Promise<T|undefined> {
+        if(!this.db){
+            throw new Error('Database not initialized')
+        }
+        return new Promise((resolve,reject)=>{
+            // 创建事务
+            const transaction = this.db!.transaction([storeName],'readonly');
+            const store = transaction.objectStore(storeName);
+            // 获取索引
+            const index = store.index(indexName);
+            const request = index.get(key);
+            request.onsuccess = () => resolve(request.result)
+            request.onerror = () => reject(request.error)
+        })
+    }
+}
