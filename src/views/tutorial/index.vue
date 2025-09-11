@@ -39,10 +39,7 @@
                                 <IntroduceStep />
                             </div>
                             <div class="w-full flex-shrink-0 px-2">
-                                <StepTwo
-                                    v-model="userInfo.nickname"
-                                    :error="errors.nickname"
-                                    @clear-error="clearError('nickname')" />
+                                <StepTwo v-model="userInfo.nickname" />
                             </div>
                             <div class="w-full flex-shrink-0 px-2">
                                 <StepThree
@@ -102,6 +99,7 @@ import StepTwo from "./components/steps/stepTwo.vue";
 import StepThree from "./components/steps/stepThree.vue";
 import StepFour from "./components/steps/stepFour.vue";
 import StepFive from "./components/steps/stepFive.vue";
+import { validatePhone, validateEmail } from "@/utils/validate";
 // 路由
 const router = useRouter();
 
@@ -123,6 +121,23 @@ const errors = reactive({
     phone: "",
     email: "",
 });
+
+const formRules = [
+    {
+        phone: {
+            validator: (value: string) => {
+                return validatePhone(value);
+            },
+            error: "请输入正确的手机号",
+        },
+        email: {
+            validator: (value: string) => {
+                return validateEmail(value);
+            },
+            error: "请输入正确的邮箱",
+        },
+    },
+];
 
 // 头像选项
 const avatarOptions = [
@@ -177,17 +192,6 @@ const canProceed = computed(() => {
             return true;
     }
 });
-
-// 验证函数
-const validatePhone = (phone: string): boolean => {
-    const phoneRegex = /^1[3-9]\d{9}$/;
-    return phoneRegex.test(phone);
-};
-
-const validateEmail = (email: string): boolean => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
-};
 
 // 清除错误信息
 const clearError = (field: keyof typeof errors) => {
