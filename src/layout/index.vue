@@ -3,27 +3,13 @@
         <div
             class="layout-header w-full flex justify-between items-center px-4 shadow-md z-10">
             <div class="header-logo">
-                <svg
-                    width="40"
-                    height="40"
-                    viewBox="0 0 40 40"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg">
-                    <rect width="40" height="40" rx="8" fill="#4F46E5" />
-                    <circle cx="20" cy="20" r="10" fill="white" />
-                    <path d="M20 13L24.33 27H15.67L20 13Z" fill="#4F46E5" />
-                </svg>
+                <Logo />
             </div>
             <div class="header-nav flex-1 text-center">
                 <Menu :items="navList" :activeKey="activeKey" @select="handleMenuSelect"></Menu>
             </div>
             <div class="header-avatar">
-                <div class="avatar">
-                    <div class="w-10 rounded-full">
-                        <img
-                            src="https://img.daisyui.com/images/profile/demo/yellingcat@192.webp" />
-                    </div>
-                </div>
+                <UserTag />
             </div>
         </div>
         <main class="h-full layout-content flex-1 bg-main-bg bg-[var(--color-base-200)] overflow-y-auto">
@@ -35,6 +21,8 @@
 import { ref, computed, watch } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { MenuItems, MenuItem } from "../components/Menu";
+import UserTag from "./components/UserTag.vue";
+import Logo from "./components/Logo.vue";
 
 const router = useRouter();
 const route = useRoute();
