@@ -18,7 +18,7 @@
 </template>
 <script setup lang="ts">
 import StepHeader from "../StepHeader.vue";
-import FieldInput from "@/components/FieldInput/index.vue";
+import { Rule } from "@/components/FieldInput/type";
 import { validateEmail } from "@/utils/validate";
 import { useModel } from "vue";
 const props = defineProps<{
@@ -26,7 +26,7 @@ const props = defineProps<{
     error?: string;
 }>();
 const modelValue = useModel(props, "modelValue");
-const rules = [
+const rules: Rule[] = [
     {
         validator: validateEmail,
         error: '邮箱地址格式不正确'

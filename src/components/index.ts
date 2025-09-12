@@ -1,9 +1,13 @@
 import {Menu} from "./Menu/index";
 import {SvgIcon} from "./SvgIcon/index";
+import {FieldInput} from "./FieldInput/index";
+import {Button} from "./Button/index";
 import { App } from "vue";
 export default {
     install: (app: App) => {
         app.component("Menu", Menu);
         app.component("SvgIcon", SvgIcon);
+        app.component("FieldInput", FieldInput);
+        app.component("Button", Button);
     }
 }

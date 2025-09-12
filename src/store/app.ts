@@ -1,7 +1,8 @@
 import { ref } from 'vue';
 import { defineStore } from 'pinia';
-import { UserType } from '../core/database/user';
+import { UserType, UserInput } from '../core/database/user';
 import { UserService } from "@/core/services";
+import { generateRandomString } from '@/utils/tools';
 const userInstance = ref<UserService | null>(null)
 async function init(){
     try {
@@ -23,11 +24,14 @@ export const useAppStore = defineStore('app', ()=>{
         return userInfo.value;
     }
     
-    const setUserInfo = async (user: UserType)=>{
+    const setUserInfo = async (user: UserInput)=>{
         if (!userInstance.value) {
             await init();
         }
-        await userInstance.value!.createUser(user);
+        await userInstance.value!.createUser({
+            ...user,
+            id: generateRandomString(6)
+        });
     }
     
     return {

@@ -1,6 +1,6 @@
 <template>
     <div
-        :class="[customClass]"
+        :class="[classes]"
         :style="iconStyle"
         v-html="svgContent"
         @load="handleLoad"
@@ -28,7 +28,7 @@ const isLoading = ref(false);
 const hasError = ref(false);
 
 // 计算属性
-const customClass = computed(() => {
+const classes = computed(() => {
     const classes = ["svg-icon"];
     if (props.class) classes.push(props.class);
     if (isLoading.value) classes.push("svg-icon--loading");

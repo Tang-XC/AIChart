@@ -2,7 +2,7 @@
     <div>
         <ul class="menu menu-horizontal">
             <li class="mx-2" v-for="item in items" :key="item.key" @click="handleSelect(item)">
-                <a :class="liClass(item)">{{ item.label }}</a>
+                <a :class="liClasses(item)">{{ item.label }}</a>
             </li>
         </ul>
     </div>
@@ -17,7 +17,7 @@ const emit = defineEmits<MenuEmits>();
 const { activeKey, items } = toRefs(props);
 const router = useRouter();
 
-const liClass = function(item: MenuItem) {
+const liClasses = function(item: MenuItem) {
     let classes = ['menu-item'];
     if (activeKey.value === item.key) {
         classes.push('menu-active');

@@ -32,3 +32,9 @@ export interface UserType {
     email: string;
     avatar?: string;
 }
+export interface UserInput {
+    nickname: string;
+    phone: string;
+    email: string;
+    avatar?: string;
+}

@@ -5,7 +5,7 @@
             type="text"
             v-model="model"
             :placeholder="placeholder"
-            :class="classList"
+            :class="classes"
             :style="{ width: inputWidth }"
             @focus="handleFocus"
             @blur="handleBlur" />
@@ -34,7 +34,7 @@ const isLabel = computed(() => {
 const isError = computed(() => {
     return error.value.size > 0;
 });
-const classList = computed(() => {
+const classes = computed(() => {
     return `input input-${props.size} !outline-0`;
 });
 const inputWidth = computed(() => {

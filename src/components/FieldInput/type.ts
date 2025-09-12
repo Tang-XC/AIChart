@@ -1,8 +1,8 @@
-interface Rule {
+export interface Rule {
     validator: (value: string) => boolean;
     error: string;
 }
-type size = "xs"| "sm" | "md" | "lg" | "xl";
+export type size = "xs"| "sm" | "md" | "lg" | "xl";
 export interface FieldInputProps {
     width?: string | number;
     modelValue?: string;

@@ -48,16 +48,10 @@
                                     :alt-text="userInfo.nickname" />
                             </div>
                             <div class="w-full flex-shrink-0 px-2">
-                                <StepFour
-                                    v-model="userInfo.phone"
-                                    :error="errors.phone"
-                                    @clear-error="clearError('phone')" />
+                                <StepFour v-model="userInfo.phone" />
                             </div>
                             <div class="w-full flex-shrink-0 px-2">
-                                <StepFive
-                                    v-model="userInfo.email"
-                                    :error="errors.email"
-                                    @clear-error="clearError('email')" />
+                                <StepFive v-model="userInfo.email" />
                             </div>
                             <div class="w-full flex-shrink-0 px-2">
                                 <CompletionStep :user-info="userInfo" />
@@ -67,21 +61,20 @@
 
                     <!-- 操作按钮 -->
                     <div class="flex justify-between mt-8">
-                        <button v-if="currentStep > 1" @click="prevStep" class="btn btn-outline">
-                            上一步
-                        </button>
+                        <Button v-if="currentStep > 1" @click="prevStep" effect="outline"
+                            >上一步</Button
+                        >
                         <div v-else></div>
-
-                        <button
+                        <Button
                             v-if="currentStep < totalSteps"
                             @click="nextStep"
-                            class="btn btn-primary"
-                            :disabled="!canProceed">
-                            下一步
-                        </button>
-                        <button v-else @click="completeSetup" class="btn btn-success">
-                            开始使用
-                        </button>
+                            type="primary"
+                            :disabled="!canProceed"
+                            >下一步</Button
+                        >
+                        <Button :loading="btnLoading" v-else @click="completeSetup" type="success"
+                            >开始使用</Button
+                        >
                     </div>
                 </div>
             </div>
@@ -92,6 +85,7 @@
 <script setup lang="ts">
 import { ref, computed, reactive } from "vue";
 import { useRouter } from "vue-router";
+import { useAppStore } from "@/store";
 import Progress from "./components/Progress.vue";
 import CompletionStep from "./components/steps/completionStep.vue";
 import IntroduceStep from "./components/steps/introduceStep.vue";
@@ -100,22 +94,17 @@ import StepThree from "./components/steps/stepThree.vue";
 import StepFour from "./components/steps/stepFour.vue";
 import StepFive from "./components/steps/stepFive.vue";
 import { validatePhone, validateEmail } from "@/utils/validate";
-// 路由
 const router = useRouter();
-
-// 响应式数据
+const appStore = useAppStore();
 const currentStep = ref(1);
 const totalSteps = 6;
-
-// 用户信息
+const btnLoading = ref(false);
 const userInfo = reactive({
     nickname: "",
     avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=default",
     phone: "",
     email: "",
 });
-
-// 错误信息
 const errors = reactive({
     nickname: "",
     phone: "",
@@ -175,15 +164,14 @@ const currentStepBackground = computed(() => {
     }
 });
 
-// 计算属性：是否可以进入下一步
 const canProceed = computed(() => {
     switch (currentStep.value) {
         case 1:
-            return true; // 介绍步骤可以直接进入下一步
+            return true;
         case 2:
             return userInfo.nickname.trim().length >= 2;
         case 3:
-            return true; // 头像选择是可选的
+            return true;
         case 4:
             return validatePhone(userInfo.phone);
         case 5:
@@ -193,85 +181,28 @@ const canProceed = computed(() => {
     }
 });
 
-// 清除错误信息
-const clearError = (field: keyof typeof errors) => {
-    errors[field] = "";
-};
-
-// 验证当前步骤
-const validateCurrentStep = (): boolean => {
-    switch (currentStep.value) {
-        case 1:
-            return true; // 介绍步骤不需要验证
-        case 2:
-            if (!userInfo.nickname.trim()) {
-                errors.nickname = "请输入昵称";
-                return false;
-            }
-            if (userInfo.nickname.trim().length < 2) {
-                errors.nickname = "昵称至少需要2个字符";
-                return false;
-            }
-            if (userInfo.nickname.trim().length > 20) {
-                errors.nickname = "昵称不能超过20个字符";
-                return false;
-            }
-            return true;
-        case 4:
-            if (!userInfo.phone.trim()) {
-                errors.phone = "请输入手机号";
-                return false;
-            }
-            if (!validatePhone(userInfo.phone)) {
-                errors.phone = "请输入正确的手机号格式";
-                return false;
-            }
-            return true;
-        case 5:
-            if (!userInfo.email.trim()) {
-                errors.email = "请输入邮箱地址";
-                return false;
-            }
-            if (!validateEmail(userInfo.email)) {
-                errors.email = "请输入正确的邮箱格式";
-                return false;
-            }
-            return true;
-        default:
-            return true;
-    }
-};
-
-// 下一步
 const nextStep = () => {
-    if (validateCurrentStep()) {
-        if (currentStep.value < totalSteps) {
-            currentStep.value++;
-        }
+    if (currentStep.value < totalSteps) {
+        currentStep.value++;
     }
 };
 
-// 上一步
 const prevStep = () => {
     if (currentStep.value > 1) {
         currentStep.value--;
     }
 };
 
-// 完成设置
 const completeSetup = async () => {
     try {
-        // 这里可以调用API保存用户信息
+        btnLoading.value = true;
         console.log("用户信息:", userInfo);
-
-        // 模拟保存过程
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-
-        // 跳转到主页面
+        await appStore.setUserInfo(userInfo);
         router.push("/chat");
     } catch (error) {
-        console.error("保存用户信息失败:", error);
-        // 这里可以显示错误提示
+        console.error(error);
+    } finally {
+        btnLoading.value = false;
     }
 };
 </script>

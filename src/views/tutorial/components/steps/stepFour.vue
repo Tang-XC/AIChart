@@ -11,7 +11,7 @@
     </div>
 </template>
 <script setup lang="ts">
-import FieldInput from '@/components/FieldInput/index.vue';
+import { Rule } from '@/components/FieldInput/type';
 import StepHeader from "../StepHeader.vue";
 import { useModel } from "vue";
 import { validatePhone } from '@/utils/validate';
@@ -20,7 +20,7 @@ const props = defineProps<{
     error?: string;
 }>();
 const modelValue = useModel(props, "modelValue");
-const rules = [
+const rules: Rule[] = [
     {
         validator: validatePhone,
         error: '手机号码格式不正确'
