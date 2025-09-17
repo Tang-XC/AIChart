@@ -1,4 +1,4 @@
-import { DatabaseConfig } from "../types/database";
+import { DatabaseConfig } from "./type";
 export class DatabaseManager {
     private dbName: string;
     private version: number;

@@ -42,8 +42,9 @@ const router = createRouter({
     ],
 });
 router.beforeEach(async (to, from, next) => {
-    const { getUserInfo } = useAppStore();
-    const user = await getUserInfo();
+    const appStore = useAppStore();
+    console.log("appStore",appStore)
+    const user = await appStore.getUserInfo();
     if (!user && to.path !== "/tutorial") {
         next("/tutorial");
     } else {

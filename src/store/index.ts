@@ -2,6 +2,7 @@ import { App } from 'vue';
 import { createPinia } from 'pinia';
 
 export { useAppStore } from './app';
+export { useOpenAIStore } from './openAI';
 const pinia = createPinia();
 
 export default {

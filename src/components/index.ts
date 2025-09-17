@@ -2,6 +2,8 @@ import {Menu} from "./Menu/index";
 import {SvgIcon} from "./SvgIcon/index";
 import {FieldInput} from "./FieldInput/index";
 import {Button} from "./Button/index";
+import {Modal} from "./Modal/index";
+import {SelectInput} from "./SelectInput/index";
 import { App } from "vue";
 export default {
     install: (app: App) => {
@@ -9,5 +11,7 @@ export default {
         app.component("SvgIcon", SvgIcon);
         app.component("FieldInput", FieldInput);
         app.component("Button", Button);
+        app.component("Modal", Modal);
+        app.component("SelectInput", SelectInput);
     }
 }

@@ -29,26 +29,22 @@ const route = useRoute();
 
 const navList = ref<MenuItems>([
     {
-        key: "chat",
-        path: "/chat",
+        key: "/chat",
         label: "聊天",
     },
     {
-        key: "task",
-        path: "/task",
+        key: "/task",
         label: "任务",
     },
 ]);
 
 // 根据当前路由计算活跃的导航项
 const activeKey = computed(() => {
-    const currentPath = route.path;
-    const navItem = navList.value.find(item => item.path === currentPath);
-    return navItem?.key || "chat";
+    return route.path;
 });
 
 // 处理导航点击
 const handleMenuSelect = (item: MenuItem) => {
-    router.push(item.path);
+    router.push(item.key);
 };
 </script>

@@ -3,11 +3,12 @@ export interface Rule {
     error: string;
 }
 export type size = "xs"| "sm" | "md" | "lg" | "xl";
+export type type = "text" | "password" | "email" | "number" | "tel" | "url" | "textarea";
 export interface FieldInputProps {
     width?: string | number;
     modelValue?: string;
     label?: string;
-    type?: string;
+    type?: type;
     size?: size;
     placeholder?: string;
     rules?: any[];
@@ -16,4 +17,5 @@ export interface FieldInputProps {
 export interface FieldInputEmits {
     (e: "update:modelValue", value: string): void;
     (e: "blur",value: string): void;
+    (e: "focus",value: string): void;
 }

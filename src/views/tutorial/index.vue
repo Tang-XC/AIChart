@@ -51,7 +51,7 @@
                                 <StepFour v-model="userInfo.phone" />
                             </div>
                             <div class="w-full flex-shrink-0 px-2">
-                                <StepFive v-model="userInfo.email" />
+                                <StepFive v-model="userInfo.openAI" />
                             </div>
                             <div class="w-full flex-shrink-0 px-2">
                                 <CompletionStep :user-info="userInfo" />
@@ -85,7 +85,7 @@
 <script setup lang="ts">
 import { ref, computed, reactive } from "vue";
 import { useRouter } from "vue-router";
-import { useAppStore } from "@/store";
+import { useAppStore,useOpenAIStore } from "@/store";
 import Progress from "./components/Progress.vue";
 import CompletionStep from "./components/steps/completionStep.vue";
 import IntroduceStep from "./components/steps/introduceStep.vue";
@@ -93,9 +93,10 @@ import StepTwo from "./components/steps/stepTwo.vue";
 import StepThree from "./components/steps/stepThree.vue";
 import StepFour from "./components/steps/stepFour.vue";
 import StepFive from "./components/steps/stepFive.vue";
-import { validatePhone, validateEmail } from "@/utils/validate";
+import { validatePhone } from "@/utils/validate";
 const router = useRouter();
 const appStore = useAppStore();
+const openAIStore = useOpenAIStore();
 const currentStep = ref(1);
 const totalSteps = 6;
 const btnLoading = ref(false);
@@ -103,30 +104,11 @@ const userInfo = reactive({
     nickname: "",
     avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=default",
     phone: "",
-    email: "",
+    openAI:{
+        apiKey: "",
+        model: "",
+    }
 });
-const errors = reactive({
-    nickname: "",
-    phone: "",
-    email: "",
-});
-
-const formRules = [
-    {
-        phone: {
-            validator: (value: string) => {
-                return validatePhone(value);
-            },
-            error: "请输入正确的手机号",
-        },
-        email: {
-            validator: (value: string) => {
-                return validateEmail(value);
-            },
-            error: "请输入正确的邮箱",
-        },
-    },
-];
 
 // 头像选项
 const avatarOptions = [
@@ -175,7 +157,7 @@ const canProceed = computed(() => {
         case 4:
             return validatePhone(userInfo.phone);
         case 5:
-            return validateEmail(userInfo.email);
+            return true;
         default:
             return true;
     }
@@ -196,8 +178,16 @@ const prevStep = () => {
 const completeSetup = async () => {
     try {
         btnLoading.value = true;
-        console.log("用户信息:", userInfo);
-        await appStore.setUserInfo(userInfo);
+        await appStore.setUserInfo({
+            nickname: userInfo.nickname,
+            phone: userInfo.phone,
+            avatar: userInfo.avatar,
+        });
+        await openAIStore.init({
+            baseURL: "https://dashscope.aliyuncs.com/compatible-mode/v1",
+            history: [],
+            ...userInfo.openAI,
+        });
         router.push("/chat");
     } catch (error) {
         console.error(error);

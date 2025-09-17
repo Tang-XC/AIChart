@@ -24,7 +24,7 @@
                     </div>
                     <div class="flex items-center space-x-2">
                         <span class="text-base-content/70">邮箱：</span>
-                        <span>{{ userInfo.email }}</span>
+                        <span>{{ userInfo.apiKey }}</span>
                     </div>
                 </div>
             </div>
@@ -35,7 +35,7 @@
 interface UserInfo {
     nickname: string;
     phone: string;
-    email: string;
+    apiKey: string;
 }
 
 interface Props {

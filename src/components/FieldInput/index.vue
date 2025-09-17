@@ -16,7 +16,6 @@
 import { computed, useModel, ref } from "vue";
 import { FieldInputProps, FieldInputEmits } from "./type";
 const props = withDefaults(defineProps<FieldInputProps>(), {
-    size: "md",
     label: "",
     placeholder: "",
     rules: () => [],
@@ -24,10 +23,11 @@ const props = withDefaults(defineProps<FieldInputProps>(), {
     allowBlank: true,
     type: "text",
     width: "300px",
+    size: "md"
 });
+const emits = defineEmits<FieldInputEmits>();
 const error = ref<Set<string>>(new Set());
 const model = useModel(props, "modelValue");
-const emits = defineEmits<FieldInputEmits>();
 const isLabel = computed(() => {
     return props.label !== "";
 });
@@ -66,6 +66,7 @@ const handleBlur = function () {
     checkRules();
 };
 const handleFocus = function () {
+    emits("focus", model.value);
     clearError();
 };
 </script>

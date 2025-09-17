@@ -1,42 +1,42 @@
-import { ref } from 'vue';
-import { defineStore } from 'pinia';
-import { UserType, UserInput } from '../core/database/user';
-import { UserService } from "@/core/services";
-import { generateRandomString } from '@/utils/tools';
-const userInstance = ref<UserService | null>(null)
-async function init(){
-    try {
-        userInstance.value = UserService.getInstance();
-        await userInstance.value.init();
-    }catch(error){
-        console.error('Failed to initialize application:',error);
+import { ref } from "vue";
+import { defineStore } from "pinia";
+import { UserType, UserInput, DatabaseManager, User as userSchema } from "../indexDB";
+import { generateRandomString } from "@/utils/tools";
+export const useAppStore = defineStore("app", () => {
+    const userInfo = ref<UserType | null>(null);
+    const instance = ref<DatabaseManager | null>(null);
+    const init = async ()=>{
+        instance.value = new DatabaseManager({
+            name: "AIChatDB",
+            version: 1,
+            stores: [userSchema],
+        })
+        await instance.value.init();
     }
-}
-export const useAppStore = defineStore('app', ()=>{
-    const userInfo = ref<UserType | null>(null)
-    
-    const getUserInfo = async ():Promise<UserType | null>=>{
-        if (!userInstance.value) {
+    const getUserInfo = async (): Promise<UserType | null> => {
+        if (!instance.value) {
             await init();
         }
-        const user = await userInstance.value!.getUser();
-        userInfo.value = user;
+        const users: UserType[] = await instance.value.getAll(userSchema.name);
+        userInfo.value = users[0] || null;
         return userInfo.value;
-    }
-    
-    const setUserInfo = async (user: UserInput)=>{
-        if (!userInstance.value) {
-            await init();
+    };
+    const setUserInfo = async (user: UserInput) => {
+        const existingUser = await getUserInfo();
+        const userParams = {...user,id:generateRandomString(6)}
+        if (!existingUser) {
+            await instance.value.add(userSchema.name, userParams);
+            return userParams;
         }
-        await userInstance.value!.createUser({
-            ...user,
-            id: generateRandomString(6)
-        });
-    }
-    
+        await instance.value.update(userSchema.name, userParams);
+        return existingUser;
+    };
     return {
         userInfo,
+        init,
         getUserInfo,
-        setUserInfo
-    }
-})
+        setUserInfo,
+    };
+});
+
+
