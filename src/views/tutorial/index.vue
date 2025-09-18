@@ -51,7 +51,7 @@
                                 <StepFour v-model="userInfo.phone" />
                             </div>
                             <div class="w-full flex-shrink-0 px-2">
-                                <StepFive v-model="userInfo.openAI" />
+                                <StepFive v-model="settingInfo" />
                             </div>
                             <div class="w-full flex-shrink-0 px-2">
                                 <CompletionStep :user-info="userInfo" />
@@ -85,7 +85,7 @@
 <script setup lang="ts">
 import { ref, computed, reactive } from "vue";
 import { useRouter } from "vue-router";
-import { useAppStore,useOpenAIStore } from "@/store";
+import { useAppStore,useSettingStore,useOpenAIStore } from "@/store";
 import Progress from "./components/Progress.vue";
 import CompletionStep from "./components/steps/completionStep.vue";
 import IntroduceStep from "./components/steps/introduceStep.vue";
@@ -96,18 +96,19 @@ import StepFive from "./components/steps/stepFive.vue";
 import { validatePhone } from "@/utils/validate";
 const router = useRouter();
 const appStore = useAppStore();
+const settingStore = useSettingStore();
 const openAIStore = useOpenAIStore();
 const currentStep = ref(1);
 const totalSteps = 6;
 const btnLoading = ref(false);
-const userInfo = reactive({
+const userInfo = ref({
     nickname: "",
     avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=default",
     phone: "",
-    openAI:{
-        apiKey: "",
-        model: "",
-    }
+});
+const settingInfo = ref({
+    apiKey: "",
+    model: "",
 });
 
 // 头像选项
@@ -151,11 +152,11 @@ const canProceed = computed(() => {
         case 1:
             return true;
         case 2:
-            return userInfo.nickname.trim().length >= 2;
+            return userInfo.value.nickname.trim().length >= 2;
         case 3:
             return true;
         case 4:
-            return validatePhone(userInfo.phone);
+            return validatePhone(userInfo.value.phone);
         case 5:
             return true;
         default:
@@ -179,14 +180,14 @@ const completeSetup = async () => {
     try {
         btnLoading.value = true;
         await appStore.setUserInfo({
-            nickname: userInfo.nickname,
-            phone: userInfo.phone,
-            avatar: userInfo.avatar,
+            nickname: userInfo.value.nickname,
+            phone: userInfo.value.phone,
+            avatar: userInfo.value.avatar,
         });
-        await openAIStore.init({
-            baseURL: "https://dashscope.aliyuncs.com/compatible-mode/v1",
-            history: [],
-            ...userInfo.openAI,
+        await settingStore.setSetting({
+            apiKey: settingInfo.value.apiKey,
+            model: settingInfo.value.model,
+            userId: appStore.userInfo.id,
         });
         router.push("/chat");
     } catch (error) {

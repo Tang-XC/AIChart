@@ -14,7 +14,7 @@
                     class="cursor-pointer"
                     @click="handleShowSetting" />
                 <Modal v-model="isShowSetting" title="系统设置" width="38rem">
-                    <Setting/>
+                    <Setting />
                 </Modal>
             </div>
         </aside>
@@ -25,62 +25,54 @@
             </div>
             <h1 v-if="!isShowChatList">今天有什么可以帮到你？</h1>
             <div class="w-full">
-                <ChatInput v-model="content" />
+                <ChatInput v-model="content" @send="handleSend" />
             </div>
         </section>
     </div>
 </template>
-<script setup>
-import { computed, ref } from "vue";
-import ChatList from "./components/chatList/index";
-import ChatInput from "./components/chatInput/index";
-import ChatHistory from "./components/chatHistory/index";
-import Setting from "./components/setting/index";
+<script setup lang="ts">
+import { computed, ref, onMounted } from "vue";
+import ChatList from "./components/chatList/index.vue";
+import ChatInput from "./components/chatInput/index.vue";
+import ChatHistory from "./components/chatHistory/index.vue";
+import Setting from "./components/setting/index.vue";
 import { SvgIcon } from "@/components/SvgIcon";
+import {useOpenAIStore} from '@/store/index'
+import { useChatStore } from "@/store/chat";
+import { useAppStore } from "@/store/app";
+import { chatListType } from "@/indexDB/chat";
 const content = ref("");
-const chatList = ref([
-    {
-        id: "1",
-        speaker: "Obi-Wan Kenobi",
-        content: "It's Over, Anakin, I Have the High Ground",
-        time: "2025-01-01 12:00:00",
-    },
-    {
-        id: "2",
-        speaker: "Anakin",
-        content: "You underestimate my power!",
-        time: "2025-01-01 12:00:00",
-    },
-    {
-        id: "3",
-        speaker: "Obi-Wan Kenobi",
-        content: "Don't try it!",
-        time: "2025-01-01 12:00:00",
-    },
-    {
-        id: "4",
-        speaker: "Anakin",
-        content: "I will do what I must!",
-        time: "2025-01-01 12:01:00",
-    },
-    {
-        id: "5",
-        speaker: "Obi-Wan Kenobi",
-        content:
-            "You were the Chosen One! It was said that you would destroy the Sith, not join them!",
-        time: "2025-01-01 12:01:30",
-    },
-    {
-        id: "6",
-        speaker: "Anakin",
-        content: "I hate you!",
-        time: "2025-01-01 12:02:00",
-    },
-]);
+const chatList = ref([]);
 const isShowSetting = ref(false);
+const openAIStore = useOpenAIStore();
+const chatStore = useChatStore();
+const appStore = useAppStore();
 const handleShowSetting = () => {
     isShowSetting.value = true;
 };
 
 const isShowChatList = computed(() => chatList.value.length > 0);
+const handleSend = async (content: string) => {
+    const contentList: chatListType = [{
+        role: "user",
+        content: content,
+        time: new Date().toISOString(),
+        index: 0
+    }]
+    chatList.value.push(contentList)
+    chatStore.setChat({
+        userId: appStore.userInfo.id,
+        content: contentList,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+    })
+    const result = await openAIStore.createCompletion(content,[])
+    contentList.push({
+        role: "system",
+        content: result?.choices[0].message.content,
+        time: new Date().toISOString(),
+        index: 1
+    })
+
+};
 </script>

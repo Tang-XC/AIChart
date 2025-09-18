@@ -1,11 +1,4 @@
-export interface ChatItemType {
-    id: string;
-    avatar?: string;
-    speaker: string;
-    content: string;
-    time: string;
-}
-export type ChatListType = ChatItemType[];
+import {chatListType} from "@/indexDB/chat";
 export interface ChatListProps {
-    data: ChatListType;
+    data: chatListType;
 }

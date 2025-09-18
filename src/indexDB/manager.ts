@@ -52,49 +52,59 @@ export class DatabaseManager {
         mode: IDBTransactionMode, // 事务模式
         operation: (store: IDBObjectStore) => IDBRequest<T>
     ): Promise<T> {
-        if (!this.db){
-            throw new Error('Database not initialized')
+        if (!this.db) {
+            throw new Error("Database not initialized");
         }
-        return new Promise((resolve,reject)=>{
+        return new Promise((resolve, reject) => {
             // 创建事务,参数1:存储对象,参数2:事务模式
-            const transaction = this.db!.transaction([storeName],mode);
+            const transaction = this.db!.transaction([storeName], mode);
 
             // 获取存储对象
             const store = transaction.objectStore(storeName);
             const request = operation(store);
-            request.onsuccess = () => resolve(request.result)
-            request.onerror = () => reject(request.error)
-        })
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
     }
 
     async add<T>(storeName: string, data: T): Promise<void> {
-        await this.withTransaction(storeName,'readwrite',(store)=>store.add(data))
+        await this.withTransaction(storeName, "readwrite", (store) => store.add(data));
     }
-    async get<T>(storeName:string,key:IDBValidKey):Promise<T | undefined> {
-        return await this.withTransaction(storeName,'readonly',(store)=>store.get(key))
+    async get<T>(storeName: string, key: IDBValidKey): Promise<T | undefined> {
+        return await this.withTransaction(storeName, "readonly", (store) => store.get(key));
     }
-    async update<T>(storeName:string,data:T):Promise<void> {
-        await this.withTransaction(storeName,'readwrite',(store)=>store.put(data))
+    async getByField<T>(storeName: string, fieldName: string, fieldValue: any): Promise<T | undefined> {
+        return await this.withTransaction(storeName, "readonly", (store) => {
+            const index = store.index(fieldName);
+            return index.get(fieldValue);
+        });
     }
-    async delete(storeName:string,key:IDBValidKey):Promise<void> {
-        await this.withTransaction(storeName, 'readwrite',(store)=>store.delete(key))
+    async update<T>(storeName: string, data: T): Promise<void> {
+        await this.withTransaction(storeName, "readwrite", (store) => store.put(data));
     }
-    async getAll<T>(storeName:string):Promise<T[]> {
-        return await this.withTransaction(storeName,'readonly',(store)=>store.getAll())
+    async delete(storeName: string, key: IDBValidKey): Promise<void> {
+        await this.withTransaction(storeName, "readwrite", (store) => store.delete(key));
     }
-    async getByIndex<T>(storeName:string,indexName:string,key:IDBValidKey):Promise<T|undefined> {
-        if(!this.db){
-            throw new Error('Database not initialized')
+    async getAll<T>(storeName: string): Promise<T[]> {
+        return await this.withTransaction(storeName, "readonly", (store) => store.getAll());
+    }
+    async getByIndex<T>(
+        storeName: string,
+        indexName: string,
+        key: IDBValidKey
+    ): Promise<T | undefined> {
+        if (!this.db) {
+            throw new Error("Database not initialized");
         }
-        return new Promise((resolve,reject)=>{
+        return new Promise((resolve, reject) => {
             // 创建事务
-            const transaction = this.db!.transaction([storeName],'readonly');
+            const transaction = this.db!.transaction([storeName], "readonly");
             const store = transaction.objectStore(storeName);
             // 获取索引
             const index = store.index(indexName);
             const request = index.get(key);
-            request.onsuccess = () => resolve(request.result)
-            request.onerror = () => reject(request.error)
-        })
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
     }
 }

@@ -19,24 +19,14 @@ export const User: StoreConfig = {
             unique: true,
         },
         {
-            name: "apiKey",
-            keyPath: "apiKey",
-            unique: true,
-        },
-        {
             name: "avatar",
             keyPath: "avatar",
             unique: false,
-        },
+        }
     ],
 };
 export interface UserType {
-    id: string;
-    nickname: string;
-    phone: string;
-    avatar?: string;
-}
-export interface UserInput {
+    id?: string;
     nickname: string;
     phone: string;
     avatar?: string;

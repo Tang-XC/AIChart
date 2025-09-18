@@ -3,23 +3,21 @@ import { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 export interface OpenAIConfig {
     apiKey: string;
     model: string;
-    baseURL: string;
-    history: ChatCompletionMessageParam[];
 }
 class OpenAIUtils {
     private static instance: OpenAIUtils;
     private openai: OpenAI;
     private model: string;
-    private history: ChatCompletionMessageParam[];
     private constructor(configs: OpenAIConfig) {
         try {
             this.openai = new OpenAI({
                 apiKey: configs.apiKey,
-                baseURL: configs.baseURL,
+                baseURL: "https://dashscope.aliyuncs.com/compatible-mode/v1",
+                dangerouslyAllowBrowser: true,
             })
             this.model = configs.model;
-            this.history = configs.history;
         } catch (error) {
+            console.error('error',error);
             throw new Error("OpenAIUtils初始化失败");
         }
     }
@@ -29,9 +27,9 @@ class OpenAIUtils {
         }
         return OpenAIUtils.instance;
     }
-    public async createCompletion(prompt: string): Promise<string | undefined> {
+    public async createCompletion(prompt: string,history: any[] = []): Promise<string | undefined> {
         try {
-            const messages: ChatCompletionMessageParam[] = [...this.history];
+            const messages: ChatCompletionMessageParam[] = [{ role: "system", content: "You are a helpful assistant." },...history];
             messages.push({ role: "user", content: prompt });
             const completion = await this.openai.chat.completions.create({
                 model: this.model,
@@ -39,9 +37,8 @@ class OpenAIUtils {
             })
             return completion.choices[0].message.content;
         } catch (error) {
+            console.error('error',error);
             return undefined;
-        } finally {
-            this.history.push({ role: "user", content: prompt });
         }
     }
 }

@@ -3,6 +3,7 @@ import { createPinia } from 'pinia';
 
 export { useAppStore } from './app';
 export { useOpenAIStore } from './openAI';
+export { useSettingStore } from './setting';
 const pinia = createPinia();
 
 export default {

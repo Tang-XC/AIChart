@@ -7,13 +7,13 @@
             avatar-class="bg-info text-info-content rounded-full w-16" />
         <div class="mt-10 w-full flex flex-col gap-4 items-center">
             <SelectInput
-                v-model="modelValue"
+                v-model="modelValue.model"
                 label="模型"
                 :options="options"
                 placeholder="请选择模型"
                 :allowBlank="false" />
             <FieldInput
-                v-model="modelValue"
+                v-model="modelValue.apiKey"
                 label="apiKey"
                 type="text"
                 placeholder="请输入apiKey"
