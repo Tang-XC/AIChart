@@ -13,7 +13,10 @@ export const useAppStore = defineStore("app", () => {
     const setUserInfo = async (user: UserType):Promise<void> => {
         const existingUser = await getUserInfo();
         if (existingUser) {
-            await instance.value.update(userSchema.name, user);
+            await instance.value.update(userSchema.name, {
+                id:existingUser.id,
+                ...user
+            });
             userInfo.value = user;
         } else {
             const userParams = { ...user, id: generateRandomString(6) };

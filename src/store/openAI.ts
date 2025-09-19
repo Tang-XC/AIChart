@@ -1,26 +1,31 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
-import { DatabaseManager, SettingType,chatListType } from "../indexDB";
+import { DatabaseManager, SettingType, chatListType } from "../indexDB";
 import OpenAIUtils from "@/utils/openAI";
 export const useOpenAIStore = defineStore("openAI", () => {
     let openAI: OpenAIUtils | null = null;
     const instance = ref<DatabaseManager | null>(null);
-    const createCompletion = async (prompt: string,history: chatListType): Promise<any | undefined> => {
+    const createCompletion = async (
+        prompt: string,
+        history: chatListType
+    ): Promise<any | undefined> => {
         const messageParams = history.map((item) => ({
             role: item.role,
             content: item.content,
         }));
-        return await openAI?.createCompletion(prompt,messageParams);
-    }
-    const init = async (db: DatabaseManager,setting: SettingType) => {
-        instance.value = db
-        openAI = OpenAIUtils.getInstance({
-            apiKey: setting.apiKey,
-            model: setting.model,
-        });
-    }
+        return await openAI?.createCompletion(prompt, messageParams);
+    };
+    const init = async (db: DatabaseManager, setting: SettingType) => {
+        instance.value = db;
+        if (setting) {
+            openAI = OpenAIUtils.getInstance({
+                apiKey: setting.apiKey,
+                model: setting.model,
+            });
+        }
+    };
     return {
         init,
         createCompletion,
-    }
-})
+    };
+});

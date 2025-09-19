@@ -21,11 +21,11 @@
         <div class="divider divider-horizontal mx-0 !w-0"></div>
         <section class="w-full h-full flex-1 p-4 flex flex-col justify-center items-center">
             <div class="w-full flex-1 overflow-y-auto" v-if="isShowChatList" ref="chatListWrapRef">
-                <ChatList :data="chatStore.chat.content" />
+                <ChatList :data="chatStore.chat.content" :isLoading="isLoading"/>
             </div>
             <h1 v-if="!isShowChatList">今天有什么可以帮到你？</h1>
             <div class="w-full">
-                <ChatInput v-model="content" @send="handleSend" />
+                <ChatInput v-model="content" @send="handleSend"  />
             </div>
         </section>
     </div>
@@ -43,6 +43,7 @@ import { ChatType } from "@/indexDB/chat";
 const content = ref("");
 const isShowSetting = ref(false);
 const chatListWrapRef = ref<HTMLElement | null>(null);
+const isLoading = ref(false);
 const openAIStore = useOpenAIStore();
 const chatStore = useChatStore();
 const handleShowSetting = () => {
@@ -51,7 +52,7 @@ const handleShowSetting = () => {
 
 const isShowChatList = computed(() => chatStore.chat.content.length > 0);
 const handleSend = async (content: string) => {
-    scrollToBottom()
+    isLoading.value = true;
     const sendContent: ChatType = {
         ...chatStore.chat,
         content: [...toRaw(chatStore.chat.content),{
@@ -62,6 +63,7 @@ const handleSend = async (content: string) => {
         }]
     }
     chatStore.setChat(sendContent)
+    scrollToBottom()
     const result = await openAIStore.createCompletion(content,chatStore.chat.content)
     if(result){
         const resp: ChatType = {
@@ -76,11 +78,14 @@ const handleSend = async (content: string) => {
         chatStore.setChat(resp)
         scrollToBottom()
     }
+    isLoading.value = false;
 };
 
 const scrollToBottom = () => {
     if (chatListWrapRef.value) {
-        chatListWrapRef.value.scrollTop = chatListWrapRef.value.scrollHeight;
+        setTimeout(()=>{
+            chatListWrapRef.value.scrollTop = chatListWrapRef.value.scrollHeight;
+        },100)
     }
 }
 </script>

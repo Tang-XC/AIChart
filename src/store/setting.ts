@@ -16,6 +16,7 @@ export const useSettingStore = defineStore("setting", () => {
             id: generateRandomString(6),
             ...settingParams
         }
+        console.log(instance.value)
         await instance.value.add(settingSchema.name, params);
         setting.value = params
     }
@@ -28,6 +29,7 @@ export const useSettingStore = defineStore("setting", () => {
             }
             await instance.value.update(settingSchema.name, settingParams);
             setting.value = settingParams;
+            return;
         } else {
             await addSetting(settingParams);
         }

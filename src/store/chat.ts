@@ -26,15 +26,23 @@ export const useChatStore = defineStore("chat", () => {
                 addChat(chatParams)
                 return;
             }
-            console.log("chatParams",chatParams);
             await instance.value.update(chatSchema.name, chatParams);
             chat.value = chatParams;
+            return;
         }
         addChat(chatParams)
     }
     const init = async (db: DatabaseManager,userId: string)=>{
         instance.value = db
         chat.value = await getChat(userId);
+        if(!chat.value){
+            addChat({
+                userId: userId,
+                content: [],
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+            })
+        }
     }
     return {
         chat,

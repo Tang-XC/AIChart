@@ -85,7 +85,7 @@
 <script setup lang="ts">
 import { ref, computed, reactive } from "vue";
 import { useRouter } from "vue-router";
-import { useAppStore,useSettingStore,useOpenAIStore } from "@/store";
+import { useAppStore,useSettingStore,useOpenAIStore,useDatabaseStore } from "@/store";
 import Progress from "./components/Progress.vue";
 import CompletionStep from "./components/steps/completionStep.vue";
 import IntroduceStep from "./components/steps/introduceStep.vue";
@@ -94,10 +94,12 @@ import StepThree from "./components/steps/stepThree.vue";
 import StepFour from "./components/steps/stepFour.vue";
 import StepFive from "./components/steps/stepFive.vue";
 import { validatePhone } from "@/utils/validate";
+import { initializeApp } from "@/init";
 const router = useRouter();
 const appStore = useAppStore();
 const settingStore = useSettingStore();
 const openAIStore = useOpenAIStore();
+const dbStore = useDatabaseStore();
 const currentStep = ref(1);
 const totalSteps = 6;
 const btnLoading = ref(false);
@@ -184,11 +186,13 @@ const completeSetup = async () => {
             phone: userInfo.value.phone,
             avatar: userInfo.value.avatar,
         });
+        await initializeApp();
         await settingStore.setSetting({
             apiKey: settingInfo.value.apiKey,
             model: settingInfo.value.model,
             userId: appStore.userInfo.id,
         });
+        await openAIStore.init(dbStore.instance, settingStore.setting);
         router.push("/chat");
     } catch (error) {
         console.error(error);
