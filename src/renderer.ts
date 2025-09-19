@@ -31,8 +31,14 @@ import "@/style/index";
 import components from "@/components/index";
 import router from "@/router/index";
 import store from "@/store/index";
+import { initializeApp } from "./init";
+
 const app = createApp(App);
 app.use(store);
-app.use(router);
 app.use(components);
-app.mount("#app");
+
+
+initializeApp().then(()=>{
+    app.use(router);
+    app.mount("#app");
+})

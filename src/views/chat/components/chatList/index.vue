@@ -2,7 +2,7 @@
     <div>
         <div class="mb-4" v-for="item in data" :key="item.id">
             <div
-                :class="['chat', item.speaker !== currentUser ? 'chat-start' : 'chat-end']"
+                :class="['chat', item.role !== 'user' ? 'chat-start' : 'chat-end']"
                 >
                 <div class="chat-image avatar">
                     <div class="w-10 rounded-full">
@@ -26,7 +26,6 @@ withDefaults(defineProps<ChatListProps>(), {
     data: () => [],
 });
 const appStore = useAppStore();
-const currentUser = "Anakin";
 const getName = (role: string) => {
     return role === "user" ? appStore.userInfo.nickname : "AI助手";
 }

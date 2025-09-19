@@ -8,9 +8,9 @@ import {
 } from "../indexDB";
 
 export const useDatabaseStore = defineStore("database", () => {
-    const instance = ref<DatabaseManager | null>(null);
+    const instance = ref<DatabaseManager>(null);
     const isInitialized = ref(false);
-    const init = async () => {
+    const init = async (): Promise<DatabaseManager> => {
         if (!instance.value || !isInitialized.value) {
             instance.value = new DatabaseManager({
                 name: "AIChatDB",

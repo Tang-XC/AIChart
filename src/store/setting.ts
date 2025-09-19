@@ -1,20 +1,12 @@
 import { ref } from "vue";
 import { defineStore } from "pinia";
 import { SettingType, DatabaseManager, Setting as settingSchema } from "../indexDB";
-import { useDatabaseStore } from "./database";
 import { generateRandomString } from "@/utils/tools";
 
 export const useSettingStore = defineStore("setting", () => {
     const setting = ref<SettingType | null>(null);
     const instance = ref<DatabaseManager | null>(null);
-    const databaseStore = useDatabaseStore();
-    const init = async () => {
-        instance.value = await databaseStore.getInstance();
-    };
     const getSetting = async (userId: string): Promise<SettingType | null> => {
-        if (!instance.value) {
-            await init();
-        }
         const settings: SettingType = await instance.value.getByField(settingSchema.name, "userId", userId);
         setting.value = settings || null;
         return setting.value;
@@ -28,9 +20,6 @@ export const useSettingStore = defineStore("setting", () => {
         setting.value = params
     }
     const setSetting = async (settingParams: SettingType): Promise<void> => {
-        if (!instance.value) {
-            await init();
-        }
         if (settingParams.id) {
             const existingSetting = await getSetting(settingParams.id);
             if (!existingSetting) {
@@ -43,8 +32,13 @@ export const useSettingStore = defineStore("setting", () => {
             await addSetting(settingParams);
         }
     };
+    const init = async (db: DatabaseManager,userId: string) => {
+        instance.value = db
+        setting.value = await getSetting(userId);
+    };
     return {
         setting,
+        init,
         getSetting,
         setSetting,
     };

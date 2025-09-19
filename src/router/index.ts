@@ -42,11 +42,17 @@ const router = createRouter({
     ],
 });
 router.beforeEach(async (to, from, next) => {
-    const appStore = useAppStore();
-    const user = await appStore.getUserInfo();
-    if (!user && to.path !== "/tutorial") {
-        next("/tutorial");
-    } else {
+    try {
+        const appStore = useAppStore();
+        const user = await appStore.getUserInfo();
+        
+        if (!user && to.path !== "/tutorial") {
+            next("/tutorial");
+        } else {
+            next();
+        }
+    } catch (error) {
+        console.error('Router guard error:', error);
         next();
     }
 });

@@ -1,9 +1,9 @@
 import { DatabaseConfig } from "./type";
 export class DatabaseManager {
-    private dbName: string;
-    private version: number;
-    private db: IDBDatabase | null = null;
-    private config: DatabaseConfig;
+    public dbName: string;
+    public version: number;
+    public db: IDBDatabase | null = null;
+    public config: DatabaseConfig;
     constructor(config: DatabaseConfig) {
         this.config = config;
         this.dbName = config.name;
@@ -28,7 +28,7 @@ export class DatabaseManager {
         });
     }
     // 创建存储对象
-    private createStores(db: IDBDatabase): void {
+    public createStores(db: IDBDatabase): void {
         this.config.stores.forEach((storeConfig) => {
             // 如果数据库中不存在该存储对象，则创建
             if (!db.objectStoreNames.contains(storeConfig.name)) {
@@ -47,7 +47,7 @@ export class DatabaseManager {
         });
     }
     // 通用数据操作方法
-    private async withTransaction<T>(
+    public async withTransaction<T>(
         storeName: string,
         mode: IDBTransactionMode, // 事务模式
         operation: (store: IDBObjectStore) => IDBRequest<T>
