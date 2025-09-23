@@ -9,23 +9,25 @@
                 rows="3"
             ></textarea>
         </div>
-        <div class="text-right">
-            <button 
-                class="btn btn-square btn-primary" 
-                @click="handleSend"
-                :disabled="!modelValue.trim()"
-            >
-                <SvgIcon name="up" color="#FFFFFF"/>
-            </button>
+        <div class="flex gap-2 justify-between">
+            <ChatTools/>
+            <Button type="primary" :circle="true" :disabled="isDisabled">
+                <SvgIcon name="up" color="#FFFFFF" v-if="!isLoading"/>
+                <SvgIcon name="stop" color="#FFFFFF" v-else/>
+            </Button>
         </div>
     </div>
 </template>
 <script setup lang="ts">
-import { useModel } from 'vue';
-
+import { useModel, computed } from 'vue';
+import ChatTools from "./ChatTools/index.vue";
 const props = defineProps<{
     modelValue: string;
+    isLoading: boolean;
 }>();
+const isDisabled = computed(() => {
+    return !modelValue.value.trim() && !props.isLoading;
+});
 
 const emit = defineEmits<{
     (e: 'update:modelValue', value: string): void;

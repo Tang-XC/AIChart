@@ -21,29 +21,31 @@
         <div class="divider divider-horizontal mx-0 !w-0"></div>
         <section class="w-full h-full flex-1 p-4 flex flex-col justify-center items-center">
             <div class="w-full flex-1 overflow-y-auto" v-if="isShowChatList" ref="chatListWrapRef">
-                <ChatList :data="chatStore.chat.content" :isLoading="isLoading"/>
+                <ChatList :data="chatStore.chat.content" :isLoading="isAnswering" :currentAns="currentAns" />
             </div>
             <h1 v-if="!isShowChatList">今天有什么可以帮到你？</h1>
             <div class="w-full">
-                <ChatInput v-model="content" @send="handleSend"  />
+                <ChatInput v-model="content" @send="handleSend" :isLoading="isAnswering"/>
             </div>
         </section>
     </div>
 </template>
 <script setup lang="ts">
-import { computed, ref, onMounted,watch, toRaw } from "vue";
+import { computed, ref, toRaw } from "vue";
 import ChatList from "./components/chatList/index.vue";
 import ChatInput from "./components/chatInput/index.vue";
 import ChatHistory from "./components/chatHistory/index.vue";
 import Setting from "./components/setting/index.vue";
 import { SvgIcon } from "@/components/SvgIcon";
-import {useOpenAIStore} from '@/store/index'
+import { useOpenAIStore } from "@/store/index";
 import { useChatStore } from "@/store/chat";
 import { ChatType } from "@/indexDB/chat";
+
 const content = ref("");
 const isShowSetting = ref(false);
 const chatListWrapRef = ref<HTMLElement | null>(null);
-const isLoading = ref(false);
+const isAnswering = ref(false);
+const currentAns = ref("");
 const openAIStore = useOpenAIStore();
 const chatStore = useChatStore();
 const handleShowSetting = () => {
@@ -52,40 +54,60 @@ const handleShowSetting = () => {
 
 const isShowChatList = computed(() => chatStore.chat.content.length > 0);
 const handleSend = async (content: string) => {
-    isLoading.value = true;
+    isAnswering.value = true;
+
+    // 定义发送内容
     const sendContent: ChatType = {
         ...chatStore.chat,
-        content: [...toRaw(chatStore.chat.content),{
-            role: "user",
-            content: content,
-            time: new Date().toISOString(),
-            index: chatStore.chat.content.length
-        }]
-    }
-    chatStore.setChat(sendContent)
-    scrollToBottom()
-    const result = await openAIStore.createCompletion(content,chatStore.chat.content)
-    if(result){
+        content: [
+            ...toRaw(chatStore.chat.content),
+            {
+                role: "user",
+                content: content,
+                time: new Date().toISOString(),
+                index: chatStore.chat.content.length,
+            },
+        ],
+    };
+    // 存储发送内容
+    chatStore.setChat(sendContent);
+    scrollToBottom();
+
+    // 发送内容
+    const result = await openAIStore.createCompletion(content, chatStore.chat.content, true);
+    if (result) {
+        for await (const chunk of result) {
+            if (chunk.choices && chunk.choices.length > 0) {
+                const contenet = chunk.choices[0]?.delta?.content || "";
+                currentAns.value += contenet;
+            }
+            scrollToBottom();
+        }
+        // 定义返回内容
         const resp: ChatType = {
             ...chatStore.chat,
-            content: [...toRaw(chatStore.chat.content),{
-                role: "system",
-                content: result,
-                time: new Date().toISOString(),
-                index: chatStore.chat.content.length
-            }]
-        }
-        chatStore.setChat(resp)
-        scrollToBottom()
+            content: [
+                ...toRaw(chatStore.chat.content),
+                {
+                    role: "system",
+                    content: currentAns.value,
+                    time: new Date().toISOString(),
+                    index: chatStore.chat.content.length,
+                },
+            ],
+        };
+        // 存储返回内容
+        chatStore.setChat(resp);
+        currentAns.value = "";
     }
-    isLoading.value = false;
+    isAnswering.value = false;
 };
 
 const scrollToBottom = () => {
     if (chatListWrapRef.value) {
-        setTimeout(()=>{
+        setTimeout(() => {
             chatListWrapRef.value.scrollTop = chatListWrapRef.value.scrollHeight;
-        },100)
+        }, 100);
     }
-}
+};
 </script>

@@ -1,10 +1,10 @@
 <template>
     <div>
-        <div class="mb-4" v-for="item in data" :key="item.id">
+        <div class="mb-4" v-for="(item, index) in data" :key="index">
             <div :class="['chat', item.role !== 'user' ? 'chat-start' : 'chat-end']">
                 <div class="chat-image avatar">
                     <div class="w-10 rounded-full">
-                        <img :src="getAvatar(item.role)" v-if="appStore.userInfo.avatar" />
+                        <img :src="appStore.userInfo.avatar" v-if="item.role === 'user' && appStore.userInfo.avatar" />
                         <SvgIcon class="!w-full !h-full" name="avatar" v-else />
                     </div>
                 </div>
@@ -21,7 +21,7 @@
                     <SvgIcon class="!w-full !h-full" name="avatar" />
                 </div>
             </div>
-            <div class="chat-bubble mr-4">对方正在输入中<span class="loading loading-bars loading-sm bg-gray-500 ml-2"></span></div>
+            <div class="chat-bubble mr-4">{{ currentAns }}<span class="loading loading-bars loading-sm bg-gray-500 ml-2"></span></div>
         </div>
     </div>
 </template>
@@ -31,12 +31,10 @@ import { useAppStore } from "@/store";
 withDefaults(defineProps<ChatListProps>(), {
     data: () => [],
     isLoading: false,
+    currentAns: "",
 });
 const appStore = useAppStore();
 const getName = (role: string) => {
     return role === "user" ? appStore.userInfo.nickname : "AI助手";
-};
-const getAvatar = (role: string) => {
-    return role === "user" ? appStore.userInfo.avatar : "https://via.placeholder.com/150";
 };
 </script>
