@@ -1,15 +1,33 @@
 import { ref } from "vue";
 import { defineStore } from "pinia";
-import {ChatType, Chat as chatSchema} from "@/indexDB/chat";
+import {ChatType, Chat as chatSchema,ChatHistories} from "@/indexDB/chat";
 import { DatabaseManager } from "@/indexDB";
 import { generateRandomString } from "@/utils/tools";
 export const useChatStore = defineStore("chat", () => {
     const chat = ref<ChatType | null>(null);
+    const chatHistory = ref<ChatHistories | []>([]);
     const instance = ref<DatabaseManager | null>(null);
-    const getChat = async (userId: string): Promise<ChatType | null> => {
-        const chats: ChatType | null = await instance.value.getByField(chatSchema.name, "userId", userId);
+    const activeChatId = ref<string | null>(null);
+    const getChat = async (id: string): Promise<ChatType | null> => {
+        const chats: ChatType | null = await instance.value.getByField(chatSchema.name, "id", id);
         chat.value = chats;
         return chat.value;
+    }
+    const getChatHistory = async (): Promise<ChatHistories | []> => {
+        const result: ChatType[] | null = await instance.value.getAll(chatSchema.name,"createdAt");
+        chatHistory.value = result.map(item=>{
+            const lastAskIndex = item.content.length - 2;
+            const lastAnswerIndex = item.content.length - 1;
+            const title:string = item.content[lastAskIndex] ? item.content[lastAskIndex].content as string : "新对话";
+            const ans:string = item.content[lastAnswerIndex] ? item.content[lastAnswerIndex].content as string : "";
+            return {
+                title:title,
+                ans:ans,
+                time:new Date(item.createdAt).toISOString(),
+                key:item.id
+            }
+        })
+        return chatHistory.value;
     }
     const addChat = async (chatParams: ChatType): Promise<void> => {
         const params = {
@@ -17,7 +35,10 @@ export const useChatStore = defineStore("chat", () => {
             ...chatParams
         }
         await instance.value.add(chatSchema.name, params)
+        await getChatHistory()
+        await getChat(params.id)
         chat.value = params
+        activeChatId.value = params.id
     }
     const setChat = async (chatParams: ChatType): Promise<void> => {
         if (chatParams.id) {
@@ -32,11 +53,21 @@ export const useChatStore = defineStore("chat", () => {
         }
         addChat(chatParams)
     }
+    const deleteChat = async (id: string): Promise<void> =>{
+        await instance.value.delete(chatSchema.name, id);
+        await getChatHistory();
+        await getChat(activeChatId.value);
+    }
+    const getLastChatId = async (): Promise<string | null> => {
+        const chats: ChatType[] | null = await instance.value.getAll(chatSchema.name);
+        return chats[chats.length - 1].id;
+    }
     const init = async (db: DatabaseManager,userId: string)=>{
         instance.value = db
-        chat.value = await getChat(userId);
+        activeChatId.value = await getLastChatId();
+        chat.value = await getChat(activeChatId.value);
         if(!chat.value){
-            addChat({
+            await addChat({
                 userId: userId,
                 content: [],
                 createdAt: new Date().toISOString(),
@@ -46,8 +77,13 @@ export const useChatStore = defineStore("chat", () => {
     }
     return {
         chat,
+        chatHistory,
+        activeChatId,
         init,
         getChat,
+        getChatHistory,
         setChat,
+        addChat,
+        deleteChat
     }
 });

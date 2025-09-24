@@ -1,4 +1,4 @@
-import { DatabaseConfig } from "./type";
+import { DatabaseConfig,FieldConfigs } from "./type";
 export class DatabaseManager {
     public dbName: string;
     public version: number;
@@ -79,14 +79,27 @@ export class DatabaseManager {
             return index.get(fieldValue);
         });
     }
+    async getByFields<T>(storeName: string, fields: FieldConfigs): Promise<T | undefined> {
+        // 按照fields 内的条件与运算查询
+        const query = fields.map(field => `${field.fieldName} = ${field.fieldValue}`).join(" AND ");
+        return await this.withTransaction(storeName, "readonly", (store) => {
+            const index = store.index(query);
+            return index.get(query);
+        });
+    }
     async update<T>(storeName: string, data: T): Promise<void> {
         await this.withTransaction(storeName, "readwrite", (store) => store.put(data));
     }
     async delete(storeName: string, key: IDBValidKey): Promise<void> {
         await this.withTransaction(storeName, "readwrite", (store) => store.delete(key));
     }
-    async getAll<T>(storeName: string): Promise<T[]> {
-        return await this.withTransaction(storeName, "readonly", (store) => store.getAll());
+    async getAll<T extends Record<string, any>>(storeName: string,key?: string): Promise<T[]> {
+        const results = await this.withTransaction(storeName, "readonly", (store) => store.getAll());
+        // 如果有key，则按照key排序
+        if(key){
+            return results.sort((a: T, b: T) =>  new Date(a[key]).getTime() - new Date(b[key]).getTime());
+        }
+        return results;
     }
     async getByIndex<T>(
         storeName: string,

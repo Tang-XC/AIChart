@@ -1,9 +1,9 @@
 <template>
     <div class="chat-container w-full h-full flex">
         <aside class="w-1/4 h-full p-4 flex flex-col justify-between">
-            <div>
+            <div class="overflow-y-auto mb-4">
                 <ChatHistory />
-                <button class="btn btn-neutral btn-dash w-full !mt-2 border-primary">
+                <button class="btn btn-neutral btn-dash w-full !mt-2 border-primary" @click="appendNewChat">
                     <SvgIcon name="add" color="var(--color-primary)" />新对话
                 </button>
             </div>
@@ -38,6 +38,7 @@ import ChatHistory from "./components/chatHistory/index.vue";
 import Setting from "./components/setting/index.vue";
 import { SvgIcon } from "@/components/SvgIcon";
 import { useOpenAIStore } from "@/store/index";
+import { useAppStore } from "@/store/app";
 import { useChatStore } from "@/store/chat";
 import { ChatType } from "@/indexDB/chat";
 
@@ -47,12 +48,13 @@ const chatListWrapRef = ref<HTMLElement | null>(null);
 const isAnswering = ref(false);
 const currentAns = ref("");
 const openAIStore = useOpenAIStore();
+const appStore = useAppStore();
 const chatStore = useChatStore();
+const isShowChatList = computed(() => chatStore.chat.content.length > 0);
+
 const handleShowSetting = () => {
     isShowSetting.value = true;
 };
-
-const isShowChatList = computed(() => chatStore.chat.content.length > 0);
 const handleSend = async (content: string) => {
     isAnswering.value = true;
 
@@ -97,12 +99,12 @@ const handleSend = async (content: string) => {
             ],
         };
         // 存储返回内容
-        chatStore.setChat(resp);
+        await chatStore.setChat(resp);
         currentAns.value = "";
+        chatStore.getChatHistory();
     }
     isAnswering.value = false;
 };
-
 const scrollToBottom = () => {
     if (chatListWrapRef.value) {
         setTimeout(() => {
@@ -110,4 +112,12 @@ const scrollToBottom = () => {
         }, 100);
     }
 };
+const appendNewChat = ()=>{
+    chatStore.addChat({
+        userId: appStore.userInfo.id,
+        content: [],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+    })
+}
 </script>

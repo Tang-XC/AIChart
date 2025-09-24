@@ -19,5 +19,5 @@ export interface ButtonProps {
     circle: boolean;
 }
 export interface ButtonEmits {
-    (e: "click"): void;
+    (e: "click", event: MouseEvent): void;
 }

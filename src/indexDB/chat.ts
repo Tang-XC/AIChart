@@ -47,3 +47,10 @@ export interface ChatInput {
     userId: string;
     content: chatListType;
 }
+export interface ChatHistory {
+    title: string;
+    ans: string;
+    time: string;
+    key: string;
+}
+export type ChatHistories = ChatHistory[];

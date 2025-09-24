@@ -10,8 +10,8 @@ import { computed } from 'vue';
 import { ButtonProps, ButtonEmits } from './typs';
 const props = defineProps<ButtonProps>();
 const emits = defineEmits<ButtonEmits>();
-const handleClick = () => {
-    emits('click');
+const handleClick = (evt: MouseEvent) => {
+    emits('click',evt);
 }
 const classes = computed(() => {
     const classes = ['btn'];
@@ -25,3 +25,10 @@ const classes = computed(() => {
     return classes.join(' ');
 })
 </script>
+<style scoped>
+.btn-primary {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+}
+
+</style>

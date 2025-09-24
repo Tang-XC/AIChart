@@ -23,3 +23,8 @@ export interface Migration {
     up: (db: IDBDatabase) => void;
     down: (db: IDBDatabase) => void;
 }
+export interface FieldConfig {
+    fieldName: string;
+    fieldValue: any;
+}
+export type FieldConfigs = FieldConfig[];
