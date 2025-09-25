@@ -14,18 +14,27 @@
                     </div>
                 </div>
                 <div class="history-item-actions opacity-0">
-                    <Button size="small" effect="ghost" circle @click.stop="handleDelete(item.key)">
-                        <SvgIcon name="delete"/>
+                    <Button size="small" effect="ghost" circle @click.stop="deleteModelOn(item.key)">
+                        <SvgIcon name="delete-fill" :size="18" :color="'var(--color-error)'" />
                     </Button>
                 </div>
             </li>
         </ul>
+        <Modal
+            v-model="isShowModal"
+            title="删除讨论"
+            content="确定要删除这条讨论吗？"
+            width="18rem"
+            @confirm="handleDelete"></Modal>
     </div>
 </template>
 <script setup lang="ts">
-import { onMounted } from "vue";
+import { onMounted, ref } from "vue";
 import { useChatStore } from "@/store/chat";
+import { ChatHistory } from "@/indexDB/chat";
 const chatStore = useChatStore();
+const isShowModal = ref(false);
+const deleteId = ref("");
 const classes = (id: string) => {
     const classes = ["hover:bg-indigo-100", "list-row", "cursor-pointer", "history-item"];
     if (id === chatStore.activeChatId) {
@@ -33,28 +42,36 @@ const classes = (id: string) => {
     }
     return classes;
 };
+const deleteModelOn = (id: string) => {
+    deleteId.value = id;
+    isShowModal.value = true;
+};
+const deleteModelOff = () => {
+    isShowModal.value = false;
+};
 const handleSwitch = (id: string) => {
     chatStore.activeChatId = id;
     chatStore.getChat(id);
 };
-const handleDelete = (id: string) => {
-    if(chatStore.chatHistory.length <= 1){
-        return
+const handleDelete = () => {
+    const id = deleteId.value;
+    if (chatStore.chatHistory.length <= 1) {
+        return;
     }
-    if(id !== chatStore.activeChatId){
+    if (id !== chatStore.activeChatId) {
         chatStore.deleteChat(id);
-        return
+        return;
     }
-    const index = chatStore.chatHistory.findIndex((item)=>item.key === id);
+    const index = chatStore.chatHistory.findIndex((item: ChatHistory) => item.key === id);
     let key = "";
-    if(chatStore.chatHistory[index + 1]){
+    if (chatStore.chatHistory[index + 1]) {
         key = chatStore.chatHistory[index + 1].key;
-    }else{
+    } else {
         key = chatStore.chatHistory[index - 1].key;
     }
     handleSwitch(key);
     chatStore.deleteChat(id);
-    console.log(index)
+    deleteModelOff();
 };
 onMounted(() => {
     chatStore.getChatHistory();

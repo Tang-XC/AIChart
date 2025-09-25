@@ -25,10 +25,3 @@ const classes = computed(() => {
     return classes.join(' ');
 })
 </script>
-<style scoped>
-.btn-primary {
-    background-color: var(--color-primary);
-    color: var(--color-white);
-}
-
-</style>

@@ -1,6 +1,10 @@
 import OpenAI from "openai";
 import { Stream } from "openai/core/streaming";
-import { ChatCompletion, ChatCompletionChunk, ChatCompletionMessageParam } from "openai/resources/chat/completions";
+import {
+    ChatCompletion,
+    ChatCompletionChunk,
+    ChatCompletionMessageParam,
+} from "openai/resources/chat/completions";
 export interface OpenAIConfig {
     apiKey: string;
     model: string;
@@ -15,10 +19,10 @@ class OpenAIUtils {
                 apiKey: configs.apiKey,
                 baseURL: "https://dashscope.aliyuncs.com/compatible-mode/v1",
                 dangerouslyAllowBrowser: true,
-            })
+            });
             this.model = configs.model;
         } catch (error) {
-            console.error('error',error);
+            console.error("error", error);
             throw new Error("OpenAIUtils初始化失败");
         }
     }
@@ -28,24 +32,34 @@ class OpenAIUtils {
         }
         return OpenAIUtils.instance;
     }
-    public async createCompletion(prompt: string,history: any[] = [],stream: boolean = false): Promise<string | Stream<ChatCompletionChunk> | undefined> {
+    public async createCompletion(
+        prompt: string,
+        history: any[] = [],
+        stream: boolean = false
+    ): Promise<string | Stream<ChatCompletionChunk> | undefined> {
         try {
-            const messages: ChatCompletionMessageParam[] = [{ role: "system", content: "You are a helpful assistant." },...history];
-            messages.push({ role: "user", content: prompt });
-            const completion = await this.openai.chat.completions.create({
-                model: this.model,
-                messages: messages,
-                stream: stream,
-            })
-            if(stream){
+            const messages: ChatCompletionMessageParam[] = [
+                { role: "system", content: "You are a helpful assistant." },
+                ...history,
+                { role: "user", content: prompt },
+            ];
+            const completion = await this.openai.chat.completions.create(
+                {
+                    model: this.model,
+                    messages: messages,
+                    stream: stream,
+                }
+            );
+            if (stream) {
                 return completion as Stream<ChatCompletionChunk>;
-            }else {
+            } else {
                 return (completion as ChatCompletion).choices[0].message.content;
             }
         } catch (error) {
-            console.error('error',error);
+            console.error("error", error);
             return undefined;
         }
     }
+    
 }
 export default OpenAIUtils;

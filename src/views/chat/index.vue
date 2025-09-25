@@ -31,7 +31,7 @@
     </div>
 </template>
 <script setup lang="ts">
-import { computed, ref, toRaw } from "vue";
+import { computed, reactive, ref, toRaw } from "vue";
 import ChatList from "./components/chatList/index.vue";
 import ChatInput from "./components/chatInput/index.vue";
 import ChatHistory from "./components/chatHistory/index.vue";
@@ -41,6 +41,8 @@ import { useOpenAIStore } from "@/store/index";
 import { useAppStore } from "@/store/app";
 import { useChatStore } from "@/store/chat";
 import { ChatType } from "@/indexDB/chat";
+import { Stream } from "openai/core/streaming";
+import { ChatCompletionChunk } from "openai/resources/chat/completions";
 
 const content = ref("");
 const isShowSetting = ref(false);
@@ -51,13 +53,17 @@ const openAIStore = useOpenAIStore();
 const appStore = useAppStore();
 const chatStore = useChatStore();
 const isShowChatList = computed(() => chatStore.chat.content.length > 0);
+const completion = ref<Stream<ChatCompletionChunk> | null>(null);
 
 const handleShowSetting = () => {
     isShowSetting.value = true;
 };
 const handleSend = async (content: string) => {
+    if(isAnswering.value){
+        completion.value.controller.abort();
+        return;
+    }
     isAnswering.value = true;
-
     // 定义发送内容
     const sendContent: ChatType = {
         ...chatStore.chat,
@@ -76,9 +82,9 @@ const handleSend = async (content: string) => {
     scrollToBottom();
 
     // 发送内容
-    const result = await openAIStore.createCompletion(content, chatStore.chat.content, true);
-    if (result) {
-        for await (const chunk of result) {
+    completion.value = await openAIStore.createCompletion(content, chatStore.chat.content, true);
+    if (completion) {
+        for await (const chunk of completion.value) {
             if (chunk.choices && chunk.choices.length > 0) {
                 const contenet = chunk.choices[0]?.delta?.content || "";
                 currentAns.value += contenet;
