@@ -13,7 +13,7 @@
                     size="1.4rem"
                     class="cursor-pointer"
                     @click="handleShowSetting" />
-                <Modal v-model="isShowSetting" title="系统设置" width="38rem">
+                <Modal v-model="isShowSetting" title="系统设置" width="38rem" :showCloseButton="false" :showOkButton="false">
                     <Setting />
                 </Modal>
             </div>

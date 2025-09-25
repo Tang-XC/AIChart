@@ -19,7 +19,6 @@
 interface UserInfo {
     nickname: string;
     phone: string;
-    apiKey: string;
 }
 
 interface Props {

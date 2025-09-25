@@ -4,6 +4,8 @@ export interface ModalProps {
     modelValue: boolean;
     mountToBody: boolean;
     width: string | number;
+    showCloseButton: boolean;
+    showOkButton: boolean;
 }
 export interface ModalEmits {
     (e: "confirm"): void;

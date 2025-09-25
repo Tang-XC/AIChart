@@ -1,39 +1,52 @@
 <template>
-    <dialog class="modal" ref="elRef">
-        <div class="modal-box max-w-full" :style="{ width: width }">
-            <div class="flex justify-between items-center mt-[-24px] mx-[-24px] p-4">
-                <h3 class="text-lg font-bold">{{ title }}</h3>
-                <button class="btn btn-sm btn-circle btn-ghost" @click="handleCancel">✕</button>
-            </div>
-            
-            <p class="py-4" v-if="!hasDefaultSlot">{{ content }}</p>
-            <slot></slot>
-            <div class="mt-4">
-                <div  class="w-full flex justify-end" v-if="!hasFooterSlot">
-                    <Button type="primary" @click="handleConfirm">确定</Button>
-                    <Button effect="ghost" class="ml-2" @click="handleCancel">取消</Button>
+    <div>
+        <input type="checkbox" id="my_modal_6" class="modal-toggle" v-model="model" />
+        <div class="modal" role="dialog">
+            <div class="modal-box" :style="{ width: width, 'max-width': width }">
+                <div class="flex justify-between items-center mt-[-24px] mx-[-24px] p-4">
+                    <h3 class="text-lg font-bold">{{ title }}</h3>
+                    <Button effect="ghost" circle @click="handleCancel">✕</Button>
                 </div>
-                <slot name="footer">
-                </slot>
+
+                <p class="py-4" v-if="!hasDefaultSlot">
+                    {{ content }}
+                </p>
+                <slot></slot>
+                <div class="modal-action">
+                    <div class="w-full flex justify-end" v-if="!hasFooterSlot">
+                        <Button type="primary" @click="handleConfirm" v-if="showOkButton"
+                            >确定</Button
+                        >
+                        <Button
+                            effect="ghost"
+                            class="ml-2"
+                            @click="handleCancel"
+                            v-if="showCloseButton"
+                            >取消</Button
+                        >
+                    </div>
+                    <slot name="footer"></slot>
+                </div>
             </div>
         </div>
-    </dialog>
+    </div>
 </template>
 <script setup lang="ts">
-import { watch,useModel,useSlots,ref,computed } from "vue";
+import { watch, useModel, useSlots, computed } from "vue";
 import { ModalProps, ModalEmits } from "./type";
 
-const props = withDefaults(defineProps<ModalProps>(),{
+const props = withDefaults(defineProps<ModalProps>(), {
     title: "标题",
     content: "内容",
     modelValue: false,
     mountToBody: true,
     width: "512px",
+    showCloseButton: true,
+    showOkButton: true,
 });
 const emits = defineEmits<ModalEmits>();
 const slots = useSlots();
-const model = useModel(props, 'modelValue');
-const elRef = ref<HTMLDialogElement | null>(null);
+const model = useModel(props, "modelValue");
 const hasDefaultSlot = computed(() => {
     return !!slots.default;
 });
@@ -46,14 +59,12 @@ const width = computed(() => {
     }
     return props.width;
 });
-const open = ()=>{
-    elRef.value?.showModal();
+const open = () => {
     model.value = true;
-}
-const close = ()=>{
-    elRef.value?.close();
+};
+const close = () => {
     model.value = false;
-}
+};
 const handleCancel = () => {
     emits("cancel");
     close();

@@ -3,7 +3,7 @@
         <legend class="fieldset-legend mb-2" v-if="isLabel">{{ label }}</legend>
         <select :class="classes" :style="{ width: inputWidth }" @change="handleChange" @focus="handleFocus" @blur="handleBlur">
             <option disabled selected>{{ placeholder }}</option>
-            <option v-for="option in options" :key="option.value" :value="option.value">{{ option.label }}</option>
+            <option v-for="option in options" :key="option.value" :value="option.value" :selected="option.value === modelValue">{{ option.label }}</option>
         </select>
         <p class="text-left mt-1 text-red-500" v-if="isError">{{ getError }}</p>
     </div>
@@ -51,6 +51,7 @@ const clearError = function () {
 };
 const handleChange = (e: Event) => {
     model.value = (e.target as HTMLSelectElement).value;
+    emits("change", (e.target as HTMLSelectElement).value);
 };
 const handleBlur = function () {
     emits("blur", model.value);

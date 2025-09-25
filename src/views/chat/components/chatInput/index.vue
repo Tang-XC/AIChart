@@ -38,7 +38,6 @@ const emit = defineEmits<{
 const modelValue = useModel(props, 'modelValue');
 
 const handleSend = () => {
-    console.log("按下了")
     emit('send', modelValue.value.trim());
     if (modelValue.value.trim()) {
         modelValue.value = '';

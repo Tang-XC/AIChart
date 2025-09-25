@@ -9,7 +9,7 @@
             <SelectInput
                 v-model="modelValue.model"
                 label="模型"
-                :options="options"
+                :options="MODEL_OPTIONS"
                 placeholder="请选择模型"
                 :allowBlank="false" />
             <FieldInput
@@ -24,44 +24,13 @@
 <script setup lang="ts">
 import StepHeader from "../StepHeader.vue";
 import { useModel } from "vue";
-import { option } from "@/components/SelectInput/type";
+import { MODEL_OPTIONS } from "@/constants";
 const props = defineProps<{
-    modelValue: string;
+    modelValue: {
+        model: string;
+        apiKey: string;
+    };
     error?: string;
 }>();
 const modelValue = useModel(props, "modelValue");
-const options: option[] = [
-    {
-        label: "qwen3-max-preview",
-        value: "qwen3-max-preview",
-    },
-    {
-        label: "qwen-plus",
-        value: "qwen-plus",
-    },
-    {
-        label: "qwen-flash",
-        value: "qwen-flash",
-    },
-    {
-        label: "qwen-turbo",
-        value: "qwen-turbo",
-    },
-    {
-        label: "qwq-plus",
-        value: "qwq-plus",
-    },
-    {
-        label: 'qwen-long',
-        value: 'qwen-long',
-    },
-    {
-        label: "qwen-omni-turbo",
-        value: "qwen-omni-turbo",
-    },
-    {
-        label: "qwen-omni-turbo-realtime",
-        value: "qwen-omni-turbo-realtime",
-    },
-];
 </script>

@@ -18,7 +18,7 @@
     </div>
 </template>
 <script setup lang="ts">
-import { ref, computed, watch } from "vue";
+import { ref, computed } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { MenuItems, MenuItem } from "../components/Menu";
 import UserTag from "./components/UserTag.vue";

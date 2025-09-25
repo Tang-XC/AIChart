@@ -1,5 +1,5 @@
 <template>
-    <div class="w-full h-full flex">
+    <div class="w-full h-[20rem] flex">
         <aside class="mr-8">
             <Menu
                 class="bg-base-300 rounded-box"
@@ -9,9 +9,7 @@
                 size="lg"
                 @select="handleMenuSelect" />
         </aside>
-        <main>
-            <Base />
-        </main>
+        <Base />
     </div>
 </template>
 <script setup lang="ts">

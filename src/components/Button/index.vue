@@ -7,7 +7,7 @@
 </template>
 <script setup lang="ts">
 import { computed } from 'vue';
-import { ButtonProps, ButtonEmits } from './typs';
+import { ButtonProps, ButtonEmits,BUTTON_TYPE_CLASS_MAP,BUTTON_SIZE_CLASS_MAP,BUTTON_EFFECT_CLASS_MAP } from './typs';
 const props = defineProps<ButtonProps>();
 const emits = defineEmits<ButtonEmits>();
 const handleClick = (evt: MouseEvent) => {
@@ -15,9 +15,9 @@ const handleClick = (evt: MouseEvent) => {
 }
 const classes = computed(() => {
     const classes = ['btn'];
-    if (props.type) classes.push(`btn-${props.type}`);
-    if (props.size) classes.push(`btn-${props.size}`);
-    if (props.effect) classes.push(`btn-${props.effect}`);
+    if (props.type) classes.push(BUTTON_TYPE_CLASS_MAP[props.type]);
+    if (props.size) classes.push(BUTTON_SIZE_CLASS_MAP[props.size]);
+    if (props.effect) classes.push(BUTTON_EFFECT_CLASS_MAP[props.effect]);
     if (props.disabled) classes.push('btn-disabled');
     if (props.active) classes.push('btn-active');
     if (props.circle) classes.push('btn-circle');

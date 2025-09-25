@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "./variable.css";
-@plugin "daisyui";
+@import "./animation.css";
+@plugin "daisyui" {
+    themes: light --default, dark --prefersdark, cupcake;
+};
 
 /* Document
    ========================================================================== */

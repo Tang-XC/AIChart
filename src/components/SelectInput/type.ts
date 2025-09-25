@@ -14,6 +14,7 @@ export interface SelectInputProps {
 }
 export interface SelectInputEmits {
     (e: "update:modelValue", value: string): void;
+    (e: "change", value: string): void;
     (e: "blur", value: string): void;
     (e: "focus", value: string): void;
 }

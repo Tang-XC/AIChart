@@ -15,3 +15,9 @@ export interface AlertProps {
 export interface AlertEmits {
     (e: "close"): void;
 }
+export const ALERT_STATE_CLASS_MAP:Record<AlertState,string> = {
+    success: "alert-success",
+    error: "alert-error",
+    warning: "alert-warning",
+    info: "alert-info",
+}

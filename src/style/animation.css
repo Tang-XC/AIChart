@@ -1,0 +1,11 @@
+.down-enter-active,
+.down-leave-active {
+    transition: all 0.5s;
+    transform: scale(1);
+}
+
+.down-enter-from,
+.down-leave-to {
+    opacity: 0;
+    transform:scale(0)
+}

@@ -7,6 +7,7 @@
             :placeholder="placeholder"
             :class="classes"
             :style="{ width: inputWidth }"
+            @change="handleChange"
             @focus="handleFocus"
             @blur="handleBlur" />
         <p class="text-left mt-1 text-red-500" v-if="isError">{{ getError }}</p>
@@ -68,5 +69,8 @@ const handleBlur = function () {
 const handleFocus = function () {
     emits("focus", model.value);
     clearError();
+};
+const handleChange = function (e: Event) {
+    emits("change", (e.target as HTMLInputElement).value);
 };
 </script>
