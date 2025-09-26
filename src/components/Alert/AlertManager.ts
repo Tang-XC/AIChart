@@ -1,4 +1,4 @@
-import { h, render, reactive, nextTick } from "vue";
+import { h, render, reactive } from "vue";
 import { AlertState, AlertStack } from "./type";
 import { generateRandomString } from "@/utils/tools";
 import Container from "./container.vue";
@@ -69,14 +69,6 @@ class AlertManager {
             this.alertStack.splice(index, 1);
         }
     }
-
-    public clearAll() {
-        this.alertStack.splice(0, this.alertStack.length);
-    }
-
-    public getAlertCount(): number {
-        return this.alertStack.length;
-    }
 }
 
 // 单例模式
@@ -90,14 +82,6 @@ export const message = (
     closable?: boolean
 ): string => {
     return alertManager.addAlert(state, message, duration, soft, closable);
-};
-
-export const removeAlert = (alertId: string) => {
-    alertManager.removeAlert(alertId);
-};
-
-export const clearAllAlerts = () => {
-    alertManager.clearAll();
 };
 
 export default alertManager;
