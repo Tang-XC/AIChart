@@ -18,5 +18,9 @@
     "include": [
         "src/**/*",
         "src/**/*.vue"
+    ],
+    "exclude": [
+        "**/*.test.*",
+        "**/test.*"
     ]
 }

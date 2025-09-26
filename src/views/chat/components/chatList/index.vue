@@ -12,7 +12,9 @@
                     {{ getName(item.role) }}
                     <time class="text-xs opacity-50" v-if="item.time">{{ item.time }}</time>
                 </div>
-                <div class="chat-bubble">{{ item.content }}</div>
+                <div class="chat-bubble prose">
+                    <VueMarkdown :source="item.content as string" />
+                </div>
             </div>
         </div>
         <div v-if="isLoading" :class="['chat', 'chat-start']">
@@ -21,13 +23,14 @@
                     <SvgIcon class="!w-full !h-full" name="avatar" />
                 </div>
             </div>
-            <div class="chat-bubble mr-4">{{ currentAns }}<span class="loading loading-bars loading-sm bg-gray-500 ml-2"></span></div>
+            <div class="chat-bubble mr-4 prose"><VueMarkdown :source="currentAns" /><span class="loading loading-bars loading-sm bg-gray-500 ml-2"></span></div>
         </div>
     </div>
 </template>
 <script setup lang="ts">
 import { ChatListProps } from "../../type";
 import { useAppStore } from "@/store";
+import VueMarkdown from "vue-markdown-render";
 withDefaults(defineProps<ChatListProps>(), {
     data: () => [],
     isLoading: false,

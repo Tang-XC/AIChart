@@ -23,7 +23,6 @@
             <div class="w-full flex-1 overflow-y-auto" v-if="isShowChatList" ref="chatListWrapRef">
                 <ChatList :data="chatStore.chat.content" :isLoading="isAnswering" :currentAns="currentAns" />
             </div>
-            <Button type="primary" @click="forTest">测试</Button>
             <h1 v-if="!isShowChatList">今天有什么可以帮到你？</h1>
             
             <div class="w-full">
@@ -128,8 +127,5 @@ const appendNewChat = ()=>{
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
     })
-}
-const forTest = ()=>{
-    message("success","测试成功");
 }
 </script>
