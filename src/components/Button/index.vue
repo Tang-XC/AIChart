@@ -7,7 +7,7 @@
 </template>
 <script setup lang="ts">
 import { computed } from 'vue';
-import { ButtonProps, ButtonEmits,BUTTON_TYPE_CLASS_MAP,BUTTON_SIZE_CLASS_MAP,BUTTON_EFFECT_CLASS_MAP } from './typs';
+import { ButtonProps, ButtonEmits,BUTTON_TYPE_CLASS_MAP,BUTTON_SIZE_CLASS_MAP,BUTTON_EFFECT_CLASS_MAP } from './type';
 const props = defineProps<ButtonProps>();
 const emits = defineEmits<ButtonEmits>();
 const handleClick = (evt: MouseEvent) => {

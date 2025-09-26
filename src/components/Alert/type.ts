@@ -21,3 +21,13 @@ export const ALERT_STATE_CLASS_MAP:Record<AlertState,string> = {
     warning: "alert-warning",
     info: "alert-info",
 }
+export interface AlertStack extends AlertProps {
+    id: string;
+    time: number;
+}
+export interface AlertContainerProps {
+    alertStack: AlertStack[];
+}
+export interface AlertContainerEmits {
+    (e: "close", alertId?: string): void;
+}
