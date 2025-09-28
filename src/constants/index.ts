@@ -32,4 +32,8 @@ export const MODEL_OPTIONS: option[] = [
         label: "qwen-omni-turbo-realtime",
         value: "qwen-omni-turbo-realtime",
     },
+    {
+        label:"qwen3-vl-plus",
+        value:"qwen3-vl-plus"
+    }
 ];

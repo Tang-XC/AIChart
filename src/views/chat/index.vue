@@ -26,7 +26,7 @@
             <h1 v-if="!isShowChatList">今天有什么可以帮到你？</h1>
             
             <div class="w-full">
-                <ChatInput v-model="content" @send="handleSend" :isLoading="isAnswering"/>
+                <ChatInput v-model="content" :image="image" :isLoading="isAnswering" @send="handleSend" @setImage="setImage"/>
             </div>
         </section>
     </div>
@@ -41,12 +41,14 @@ import { SvgIcon } from "@/components/SvgIcon";
 import { useOpenAIStore } from "@/store/index";
 import { useAppStore } from "@/store/app";
 import { useChatStore } from "@/store/chat";
-import { ChatType } from "@/indexDB/chat";
+import { ChatType } from "@/indexDB";
 import { Stream } from "openai/core/streaming";
 import { ChatCompletionChunk } from "openai/resources/chat/completions";
 import { message } from "@/components/Alert";
 
 const content = ref("");
+const image = ref("")
+
 const isShowSetting = ref(false);
 const chatListWrapRef = ref<HTMLElement | null>(null);
 const isAnswering = ref(false);
@@ -57,6 +59,9 @@ const chatStore = useChatStore();
 const isShowChatList = computed(() => chatStore.chat.content.length > 0);
 const completion = ref<Stream<ChatCompletionChunk> | null>(null);
 
+const setImage = (val:string)=>{
+    image.value = val;
+}
 const handleShowSetting = () => {
     isShowSetting.value = true;
 };
@@ -73,14 +78,20 @@ const handleSend = async (content: string) => {
             ...toRaw(chatStore.chat.content),
             {
                 role: "user",
-                content: content,
+                content: image.value === "" ? content : [{
+                    type:'image_url',
+                    image_url: image.value
+                },{
+                    type:'text',
+                    text: content
+                }],
                 time: new Date().toISOString(),
                 index: chatStore.chat.content.length,
             },
         ],
     };
     // 存储发送内容
-    chatStore.setChat(sendContent);
+    await chatStore.setChat(sendContent);
     scrollToBottom();
 
     // 发送内容
@@ -112,6 +123,7 @@ const handleSend = async (content: string) => {
         chatStore.getChatHistory();
     }
     isAnswering.value = false;
+    image.value = '';
 };
 const scrollToBottom = () => {
     if (chatListWrapRef.value) {

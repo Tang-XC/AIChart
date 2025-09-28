@@ -4,7 +4,7 @@
 @plugin "daisyui" {
     themes: light --default, dark --prefersdark, cupcake;
 };
-
+@plugin "@tailwindcss/typography";
 /* Document
    ========================================================================== */
 
@@ -343,4 +343,8 @@ template {
 
 [hidden] {
     display: none;
+}
+
+.prose {
+    max-width: 100%!important;
 }

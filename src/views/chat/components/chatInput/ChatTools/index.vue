@@ -1,9 +1,11 @@
 <template>
     <div>
         <div class="flex items-center gap-2">
-            <Button :circle="true" effect="ghost">
+            <FileInput @change="handleImage">
+                <Button :circle="true" effect="ghost">
                 <SvgIcon name="image" />
             </Button>
+            </FileInput>
             <Button :circle="true" effect="ghost">
                 <SvgIcon name="attachment" />
             </Button>
@@ -23,8 +25,19 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useChatStore } from "@/store/chat";
+const emits = defineEmits<{
+    (e:'setImage',value:string):void
+}>()
 const chatStore = useChatStore();
 const isShowModal = ref(false);
+const handleImage = (files:FileList)=>{
+    const image = files[0];
+    const reader = new FileReader()
+    reader.readAsDataURL(image);
+    reader.onloadend = (val)=>{
+        emits('setImage',val.target.result as string);
+    }
+}
 const deleteModelOn = () => {
     isShowModal.value = true;
 };

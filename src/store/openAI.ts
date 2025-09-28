@@ -14,6 +14,7 @@ export const useOpenAIStore = defineStore("openAI", () => {
             role: item.role,
             content: item.content,
         }));
+        console.log('messageParams',messageParams)
         return await openAI?.createCompletion(prompt, messageParams,stream);
     };
     const init = async (db: DatabaseManager, setting: SettingType) => {

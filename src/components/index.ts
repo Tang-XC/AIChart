@@ -4,6 +4,7 @@ import {FieldInput} from "./FieldInput/index";
 import {Button} from "./Button/index";
 import {Modal} from "./Modal/index";
 import {SelectInput} from "./SelectInput/index";
+import {FileInput} from "./FileInput";
 import { App } from "vue";
 export default {
     install: (app: App) => {
@@ -13,5 +14,6 @@ export default {
         app.component("Button", Button);
         app.component("Modal", Modal);
         app.component("SelectInput", SelectInput);
+        app.component("FileInput",FileInput)
     }
 }

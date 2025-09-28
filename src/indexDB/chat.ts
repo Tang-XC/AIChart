@@ -39,7 +39,7 @@ export type chatListType = ChatItem[];
 export interface ChatType {
     id?: string;
     userId: string;
-    content: chatListType;
+    content: chatListType | any;
     createdAt: string;
     updatedAt: string;
 }
