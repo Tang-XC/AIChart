@@ -1,5 +1,5 @@
 <template>
-    <div>
+    <div ref="_ref">
         <div class="mb-4" v-for="(item, index) in handledData" :key="index">
             <div :class="['chat', item.role !== 'user' ? 'chat-start' : 'chat-end']">
                 <div class="chat-image avatar">
@@ -43,14 +43,19 @@
 import { ChatListProps } from "../../type";
 import { useAppStore } from "@/store";
 import markdownit from "markdown-it";
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { chatListType } from "@/indexDB";
+export interface ChatListRef {
+    ref: HTMLElement | null;
+}
 const md = markdownit();
 const props = withDefaults(defineProps<ChatListProps>(), {
     data: () => [],
     isLoading: false,
     currentAns: "",
 });
+const _ref = ref<HTMLElement | null>(null);
+
 const appStore = useAppStore();
 const handledData = computed(()=>{
     let result:chatListType = [];
@@ -71,4 +76,7 @@ const handledData = computed(()=>{
 const getName = (role: string) => {
     return role === "user" ? appStore.userInfo.nickname : "AI助手";
 };
+defineExpose({
+    ref: _ref,
+})
 </script>

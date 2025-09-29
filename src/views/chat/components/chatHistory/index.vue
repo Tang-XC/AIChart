@@ -32,6 +32,7 @@
 import { onMounted, ref } from "vue";
 import { useChatStore } from "@/store/chat";
 import { ChatHistory } from "@/indexDB/chat";
+const emits = defineEmits(["change"]);
 const chatStore = useChatStore();
 const isShowModal = ref(false);
 const deleteId = ref("");
@@ -49,9 +50,10 @@ const deleteModelOn = (id: string) => {
 const deleteModelOff = () => {
     isShowModal.value = false;
 };
-const handleSwitch = (id: string) => {
+const handleSwitch = async (id: string) => {
     chatStore.activeChatId = id;
-    chatStore.getChat(id);
+    await chatStore.getChat(id);
+    emits("change");
 };
 const handleDelete = () => {
     const id = deleteId.value;

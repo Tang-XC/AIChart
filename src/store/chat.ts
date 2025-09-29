@@ -60,13 +60,12 @@ export const useChatStore = defineStore("chat", () => {
     }
     const getLastChatId = async (): Promise<string | null> => {
         const chats: ChatType[] | null = await instance.value.getAll(chatSchema.name);
-        return chats[chats.length - 1].id;
+        return chats.length !== 0 ? chats[chats.length - 1].id : null;
     }
     const init = async (db: DatabaseManager,userId: string)=>{
         instance.value = db
         activeChatId.value = await getLastChatId();
-        chat.value = await getChat(activeChatId.value);
-        if(!chat.value){
+        if(!activeChatId.value){
             await addChat({
                 userId: userId,
                 content: [],
@@ -74,6 +73,7 @@ export const useChatStore = defineStore("chat", () => {
                 updatedAt: new Date().toISOString(),
             })
         }
+        chat.value = await getChat(activeChatId.value);
     }
     return {
         chat,

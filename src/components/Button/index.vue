@@ -1,7 +1,8 @@
 <template>
     <div>
         <button :class="classes" @click="handleClick">
-            <slot></slot>
+            <span class="loading loading-spinner" v-if="loading"></span>
+            <slot v-else></slot>
         </button>
     </div>
 </template>
@@ -21,7 +22,6 @@ const classes = computed(() => {
     if (props.disabled) classes.push('btn-disabled');
     if (props.active) classes.push('btn-active');
     if (props.circle) classes.push('btn-circle');
-    if (props.loading) classes.push('loading-spinner');
     return classes.join(' ');
 })
 </script>
