@@ -27,7 +27,11 @@
         </aside>
         <div class="divider divider-horizontal mx-0 !w-0"></div>
         <section class="w-full h-full flex-1 p-4 flex flex-col justify-center items-center">
-            <div class="w-full flex-1 overflow-y-auto" v-if="isShowChatList" ref="chatListWrapRef">
+            <div
+                class="w-full flex-1 overflow-y-auto"
+                v-if="isShowChatList"
+                ref="chatListWrapRef"
+                @scroll="handleScroll">
                 <ChatList
                     ref="chatListRef"
                     :data="chatStore.chat.content"
@@ -63,10 +67,10 @@ import { ChatCompletionChunk } from "openai/resources/chat/completions";
 
 const content = ref("");
 const image = ref("");
-
 const isShowSetting = ref(false);
 const chatListWrapRef = ref<HTMLElement | null>(null);
 const chatListRef = ref<ChatListRef | null>(null);
+const isAutoScroll = ref(true);
 const isAnswering = ref(false);
 const currentAns = ref("");
 const openAIStore = useOpenAIStore();
@@ -74,6 +78,8 @@ const appStore = useAppStore();
 const chatStore = useChatStore();
 const isShowChatList = computed(() => chatStore.chat.content.length > 0);
 const completion = ref<Stream<ChatCompletionChunk> | null>(null);
+let currentChatListHeight = 0;
+let currentScrollTop = 0;
 
 const setImage = (val: string) => {
     image.value = val;
@@ -81,11 +87,21 @@ const setImage = (val: string) => {
 const handleShowSetting = () => {
     isShowSetting.value = true;
 };
+const handleScroll = () => {
+    const scrollTop = chatListWrapRef.value?.scrollTop || 0;
+    const scrollHeight = chatListWrapRef.value?.clientHeight || 0;
+    if(scrollTop + scrollHeight - chatListRef.value.ref.clientHeight > 30){
+        isAutoScroll.value = true
+    } else {
+        isAutoScroll.value = false;
+    }
+};
 const handleSend = async (content: string) => {
     if (isAnswering.value) {
         completion.value.controller.abort();
         return;
     }
+    isAutoScroll.value = true;
     isAnswering.value = true;
     // 定义发送内容
     const sendContent: ChatType = {
@@ -148,12 +164,17 @@ const handleSend = async (content: string) => {
     isAnswering.value = false;
 };
 const scrollToBottom = () => {
+    if(!isAutoScroll.value) return;
     nextTick(() => {
         if (chatListRef.value) {
-            chatListRef.value.ref.scrollIntoView({
-                block: "end",
-                behavior: "smooth",
-            });
+            const newHeight = chatListRef.value.ref.clientHeight;
+            if (newHeight >= currentChatListHeight) {
+                chatListRef.value.ref.scrollIntoView({
+                    block: "end",
+                    behavior: "smooth",
+                });
+            }
+            currentChatListHeight = newHeight;
         }
     });
 };
