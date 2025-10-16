@@ -21,7 +21,7 @@ import { onMounted, ref } from "vue";
 import { MODEL_OPTIONS } from "@/constants";
 import { useAppStore } from "@/store";
 import { useSettingStore } from "@/store";
-import { message } from "@/components/Alert";
+import { message } from "@/components/Message";
 const settingStore = useSettingStore();
 const appStore = useAppStore();
 const formData = ref({
@@ -38,14 +38,14 @@ const handleModelChange = (value: string) => {
         ...settingStore.setting,
         model: value,
     });
-    message("success","模型更改成功");
+    message("success", "模型更改成功");
 };
 const handleApiKeyChange = (value: string) => {
     settingStore.setSetting({
         ...settingStore.setting,
         apiKey: value,
     });
-    message("success","APIKey更改成功");
+    message("success", "APIKey更改成功");
 };
 onMounted(() => {
     getData();

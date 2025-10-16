@@ -1,7 +1,6 @@
 <template>
     <div class="layout w-[100vw] h-[100vh] overflow-hidden flex flex-col">
-        <div
-            class="layout-header w-full flex justify-between items-center px-4 shadow-md z-10">
+        <div class="layout-header w-full flex justify-between items-center px-4 shadow-md z-10">
             <div class="header-logo">
                 <Logo />
             </div>
@@ -12,7 +11,8 @@
                 <UserTag />
             </div>
         </div>
-        <main class="h-full layout-content flex-1 bg-main-bg bg-[var(--color-base-200)] overflow-y-auto">
+        <main
+            class="h-full layout-content flex-1 bg-main-bg bg-[var(--color-base-200)] overflow-y-auto">
             <router-view />
         </main>
     </div>
@@ -35,6 +35,10 @@ const navList = ref<MenuItems>([
     {
         key: "/task",
         label: "任务",
+    },
+    {
+        key: "/playground",
+        label: "实验",
     },
 ]);
 

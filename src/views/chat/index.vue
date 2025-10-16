@@ -90,8 +90,8 @@ const handleShowSetting = () => {
 const handleScroll = () => {
     const scrollTop = chatListWrapRef.value?.scrollTop || 0;
     const scrollHeight = chatListWrapRef.value?.clientHeight || 0;
-    if(scrollTop + scrollHeight - chatListRef.value.ref.clientHeight > 30){
-        isAutoScroll.value = true
+    if (scrollTop + scrollHeight - chatListRef.value.ref.clientHeight > 30) {
+        isAutoScroll.value = true;
     } else {
         isAutoScroll.value = false;
     }
@@ -164,7 +164,7 @@ const handleSend = async (content: string) => {
     isAnswering.value = false;
 };
 const scrollToBottom = () => {
-    if(!isAutoScroll.value) return;
+    if (!isAutoScroll.value) return;
     nextTick(() => {
         if (chatListRef.value) {
             const newHeight = chatListRef.value.ref.clientHeight;

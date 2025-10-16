@@ -3,13 +3,13 @@ import { defineAsyncComponent } from "vue";
 import loading from "@/views/loading.vue";
 import { useAppStore } from "@/store/app";
 
-const lazyLoad = (loader:any) => {
+const lazyLoad = (loader: any) => {
     return defineAsyncComponent({
         loader,
         loadingComponent: loading, // 加载中显示的组件
         delay: 200,
         errorComponent: () => import("@/views/error.vue"), // 可选：加载失败提示
-        timeout: 5000, 
+        timeout: 5000,
     });
 };
 const router = createRouter({
@@ -17,13 +17,13 @@ const router = createRouter({
     routes: [
         {
             path: "/",
-            component: lazyLoad(()=>import("@/layout/index.vue")),
+            component: lazyLoad(() => import("@/layout/index.vue")),
             redirect: "/chat",
             children: [
                 {
                     path: "chat",
                     name: "Chat",
-                    component: lazyLoad(()=>import("@/views/chat/index.vue")),
+                    component: lazyLoad(() => import("@/views/chat/index.vue")),
                     meta: {
                         title: "聊天",
                     },
@@ -31,9 +31,17 @@ const router = createRouter({
                 {
                     path: "task",
                     name: "Task",
-                    component: lazyLoad(()=>import('@/views/task/index.vue')),
+                    component: lazyLoad(() => import("@/views/task/index.vue")),
                     meta: {
                         title: "任务",
+                    },
+                },
+                {
+                    path: "playground",
+                    name: "Playground",
+                    component: lazyLoad(() => import("@/views/playground/index.vue")),
+                    meta: {
+                        title: "实验",
                     },
                 },
             ],
@@ -41,7 +49,7 @@ const router = createRouter({
         {
             path: "/tutorial",
             name: "Tutorial",
-            component: lazyLoad(()=>import('@/views/tutorial/index.vue')),
+            component: lazyLoad(() => import("@/views/tutorial/index.vue")),
             meta: {
                 title: "开始",
             },
