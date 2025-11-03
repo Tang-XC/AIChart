@@ -1,29 +1,26 @@
 <template>
     <div>
-        <StepHeader
-            icon="📱"
-            title="绑定手机号"
-            description="请输入您的手机号码，用于账户安全验证"
-            avatar-class="bg-accent text-accent-content rounded-full w-16" />
-        <div class="mt-10 w-full text-center">
-            <FieldInput v-model="modelValue" label="手机号码" type="text" placeholder="请输入您的手机号码" :allowBlank="false" :rules="rules"/>
+        <StepHeader title="选用模型" description="请选择要使用的模型并输入对应apiKey，以便后续对话交互"
+            avatar-class="bg-info text-info-content rounded-full w-16" />
+        <div class="mt-10 w-full flex flex-col gap-4 items-center">
+            <SelectInput v-model="modelValue.model" label="模型" :options="providerStore.models" placeholder="请选择模型"
+                :allowBlank="false" />
+            <FieldInput v-model="modelValue.apiKey" label="apiKey" type="text" placeholder="请输入apiKey"
+                :allowBlank="false" />
         </div>
     </div>
 </template>
 <script setup lang="ts">
-import { Rule } from '@/components/FieldInput/type';
-import StepHeader from "../StepHeader.vue";
-import { useModel } from "vue";
-import { validatePhone } from '@/utils/validate';
+import StepHeader from '../StepHeader.vue';
+import { computed, useModel } from 'vue';
+import { useProviderStore } from '@/store';
 const props = defineProps<{
-    modelValue: string;
+    modelValue: {
+        model: string;
+        apiKey: string;
+    };
     error?: string;
 }>();
-const modelValue = useModel(props, "modelValue");
-const rules: Rule[] = [
-    {
-        validator: validatePhone,
-        error: '手机号码格式不正确'
-    }
-]
+const modelValue = useModel(props, 'modelValue');
+const providerStore = useProviderStore();
 </script>

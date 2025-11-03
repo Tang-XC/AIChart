@@ -33,3 +33,9 @@ export enum MessageTypeIconColor {
     warning = "oklch(41% 0.112 45.904)",
     info = "oklch(29% 0.066 243.157)",
 }
+export const MESSAGE_TYPE_CLASS_MAP:Record<MessageType,string> = {
+    info: "alert-info",
+    success: "alert-success",
+    warning: "alert-warning",
+    error: "alert-error",
+}

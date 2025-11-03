@@ -3,23 +3,13 @@
         <aside class="w-1/4 h-full p-4 flex flex-col justify-between">
             <div class="overflow-y-auto mb-4">
                 <ChatHistory @change="scrollToBottom" />
-                <button
-                    class="btn btn-neutral btn-dash w-full !mt-2 border-primary"
-                    @click="appendNewChat">
+                <button class="btn btn-neutral btn-dash w-full !mt-2 border-primary" @click="appendNewChat">
                     <SvgIcon name="add" color="var(--color-primary)" />新对话
                 </button>
             </div>
             <div>
-                <SvgIcon
-                    name="settings"
-                    size="1.4rem"
-                    class="cursor-pointer"
-                    @click="handleShowSetting" />
-                <Modal
-                    v-model="isShowSetting"
-                    title="系统设置"
-                    width="38rem"
-                    :showCloseButton="false"
+                <SvgIcon name="settings" size="1.4rem" class="cursor-pointer" @click="handleShowSetting" />
+                <Modal v-model="isShowSetting" title="系统设置" width="38rem" :showCloseButton="false"
                     :showOkButton="false">
                     <Setting />
                 </Modal>
@@ -27,25 +17,15 @@
         </aside>
         <div class="divider divider-horizontal mx-0 !w-0"></div>
         <section class="w-full h-full flex-1 p-4 flex flex-col justify-center items-center">
-            <div
-                class="w-full flex-1 overflow-y-auto"
-                v-if="isShowChatList"
-                ref="chatListWrapRef"
+            <div class="w-full flex-1 overflow-y-auto" v-if="isShowChatList" ref="chatListWrapRef"
                 @scroll="handleScroll">
-                <ChatList
-                    ref="chatListRef"
-                    :data="chatStore.chat.content"
-                    :isLoading="isAnswering"
+                <ChatList ref="chatListRef" :data="chatStore.chat.content" :isLoading="isAnswering"
                     :currentAns="currentAns" />
             </div>
             <h1 v-if="!isShowChatList">今天有什么可以帮到你？</h1>
 
             <div class="w-full">
-                <ChatInput
-                    v-model="content"
-                    :image="image"
-                    :isLoading="isAnswering"
-                    @send="handleSend"
+                <ChatInput v-model="content" :image="image" :isLoading="isAnswering" @send="handleSend"
                     @setImage="setImage" />
             </div>
         </section>
@@ -58,12 +38,11 @@ import ChatInput from "./components/chatInput/index.vue";
 import ChatHistory from "./components/chatHistory/index.vue";
 import Setting from "./components/setting/index.vue";
 import { SvgIcon } from "@/components/SvgIcon";
-import { useOpenAIStore } from "@/store/index";
-import { useAppStore } from "@/store/app";
-import { useChatStore } from "@/store/chat";
-import { ChatType } from "@/indexDB";
-import { Stream } from "openai/core/streaming";
-import { ChatCompletionChunk } from "openai/resources/chat/completions";
+import { useSettingStore, useAppStore, useChatStore, useProviderStore } from "@/store";
+import { ProviderType } from "@/indexDB/provider";
+import { ChatItem } from '@/indexDB/chat'
+import type { ChatCompletionContentPart } from "openai/resources/chat/completions"
+import { generateRandomString } from "@/utils/tools";
 
 const content = ref("");
 const image = ref("");
@@ -73,11 +52,11 @@ const chatListRef = ref<ChatListRef | null>(null);
 const isAutoScroll = ref(true);
 const isAnswering = ref(false);
 const currentAns = ref("");
-const openAIStore = useOpenAIStore();
 const appStore = useAppStore();
 const chatStore = useChatStore();
+const settingStore = useSettingStore();
+const providerStore = useProviderStore();
 const isShowChatList = computed(() => chatStore.chat.content.length > 0);
-const completion = ref<Stream<ChatCompletionChunk> | null>(null);
 let currentChatListHeight = 0;
 let currentScrollTop = 0;
 
@@ -96,73 +75,46 @@ const handleScroll = () => {
         isAutoScroll.value = false;
     }
 };
-const handleSend = async (content: string) => {
-    if (isAnswering.value) {
-        completion.value.controller.abort();
-        return;
-    }
-    isAutoScroll.value = true;
+const handleSend = async (words: string) => {
     isAnswering.value = true;
-    // 定义发送内容
-    const sendContent: ChatType = {
-        ...chatStore.chat,
-        content: [
-            ...toRaw(chatStore.chat.content),
-            {
-                role: "user",
-                content:
-                    image.value === ""
-                        ? content
-                        : [
-                              {
-                                  type: "image_url",
-                                  image_url: image.value,
-                              },
-                              {
-                                  type: "text",
-                                  text: content,
-                              },
-                          ],
-                time: new Date().toISOString(),
-                index: chatStore.chat.content.length,
-            },
-        ],
-    };
-    // 存储发送内容
-    await chatStore.setChat(sendContent);
-    scrollToBottom();
-    image.value = "";
-
-    // 发送内容
-    completion.value = await openAIStore.createCompletion(content, chatStore.chat.content, true);
-    if (completion) {
-        for await (const chunk of completion.value) {
-            if (chunk.choices && chunk.choices.length > 0) {
-                const contenet = chunk.choices[0]?.delta?.content || "";
-                currentAns.value += contenet;
-            }
-            scrollToBottom();
-        }
-        // 定义返回内容
-        const resp: ChatType = {
-            ...chatStore.chat,
-            content: [
-                ...toRaw(chatStore.chat.content),
-                {
-                    role: "system",
-                    content: currentAns.value,
-                    time: new Date().toISOString(),
-                    index: chatStore.chat.content.length,
-                },
-            ],
-        };
-        // 存储返回内容
-        await chatStore.setChat(resp);
-        currentAns.value = "";
-        chatStore.getChatHistory();
+    const providerInfo = getProvider()
+    const model = getModel();
+    const contentDetail: string | Array<ChatCompletionContentPart> = image.value ? [{
+        type: 'image_url',
+        image_url: image.value,
+    }, {
+        type: 'text',
+        text: words,
+    }] : words
+    const content: ChatItem = {
+        role: 'user',
+        content: contentDetail,
+        time: new Date().toISOString(),
     }
-    isAnswering.value = false;
+    chatStore.appendChatContent(content);
+    window.electronAPI.startChat({
+        provider: providerInfo.provider,
+        apiKey: settingStore.setting.apiKey,
+        baseUrl: providerInfo.baseUrl,
+        model: model,
+        messages: [...toRaw(chatStore.chat.content),
+            content,]
+    });
+    image.value = '';
 };
+const getModel = (): string => {
+    const modelId = settingStore.setting.model;
+    const model = providerStore.getModel(modelId);
+    return model;
+}
+const getProvider = (): ProviderType => {
+    const model = getModel();
+    const provider = providerStore.providers.find(item => item.model === model);
+    if (provider) {
+        return provider;
+    }
+    return null;
+}
 const scrollToBottom = () => {
     if (!isAutoScroll.value) return;
     nextTick(() => {
@@ -188,5 +140,18 @@ const appendNewChat = () => {
 };
 onMounted(() => {
     scrollToBottom();
+    window.electronAPI.onUpdateMessage((message) => {
+        currentAns.value = currentAns.value + message.result;
+        if (message.is_end) {
+            isAnswering.value = false;
+            const content: ChatItem = {
+                role: 'assistant',
+                content: currentAns.value,
+                time: new Date().toISOString()
+            }
+            chatStore.appendChatContent(content);
+            currentAns.value = ''
+        }
+    });
 });
 </script>

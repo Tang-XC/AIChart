@@ -3,12 +3,15 @@
         <div class="text-center">
             <div class="avatar placeholder mb-6">
                 <div
-                    class="bg-gradient-to-r from-primary to-secondary text-primary-content rounded-full w-20">
-                    <span class="text-3xl">🤖</span>
+                    class="bg-gradient-to-r from-primary to-secondary text-primary-content rounded-full w-20"
+                    style="display: grid; place-content: center"
+                >
+                    <SvgIcon :name="'logo'" :size="44" />
                 </div>
             </div>
             <h2
-                class="text-3xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
+                class="text-3xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary"
+            >
                 欢迎使用 AIChat
             </h2>
             <p class="text-lg text-base-content/80 mb-6">
@@ -20,10 +23,11 @@
             <div
                 v-for="feature in features"
                 :key="feature.title"
-                class="flex items-start space-x-3 p-4 bg-base-200 rounded-lg">
+                class="flex items-start space-x-3 p-4 bg-base-200 rounded-lg"
+            >
                 <div class="avatar placeholder">
-                    <div :class="feature.iconClass">
-                        <span class="text-lg">{{ feature.icon }}</span>
+                    <div>
+                        <SvgIcon :name="feature.icon" :size="32" />
                     </div>
                 </div>
                 <div>
@@ -44,37 +48,34 @@
 </template>
 
 <script setup lang="ts">
+import { SvgIcon } from '@/components/SvgIcon';
+
 interface Feature {
     title: string;
     description: string;
     icon: string;
-    iconClass: string;
 }
 
 const features: Feature[] = [
     {
-        title: "智能对话",
-        description: "基于先进AI技术，提供自然流畅的对话体验",
-        icon: "💬",
-        iconClass: "bg-primary text-primary-content rounded-full w-10",
+        title: '智能对话',
+        description: '提供自然流畅的对话体验',
+        icon: 'dialog',
     },
     {
-        title: "精准理解",
-        description: "准确理解您的需求，提供个性化回答",
-        icon: "🎯",
-        iconClass: "bg-secondary text-secondary-content rounded-full w-10",
+        title: '精准理解',
+        description: '准确理解您的需求',
+        icon: 'target',
     },
     {
-        title: "快速响应",
-        description: "毫秒级响应速度，让对话更加流畅",
-        icon: "⚡",
-        iconClass: "bg-accent text-accent-content rounded-full w-10",
+        title: '快速响应',
+        description: '毫秒级响应速度，让对话更加流畅',
+        icon: 'speed',
     },
     {
-        title: "安全可靠",
-        description: "保护您的隐私，确保对话内容安全",
-        icon: "🔒",
-        iconClass: "bg-info text-info-content rounded-full w-10",
+        title: '安全可靠',
+        description: '保护您的隐私，确保对话内容安全',
+        icon: 'security',
     },
 ];
 </script>

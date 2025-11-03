@@ -10,11 +10,11 @@ export const useAppStore = defineStore("app", () => {
         userInfo.value = users[0] || null;
         return userInfo.value;
     };
-    const setUserInfo = async (user: UserType):Promise<void> => {
+    const setUserInfo = async (user: UserType): Promise<void> => {
         const existingUser = await getUserInfo();
         if (existingUser) {
             await instance.value.update(userSchema.name, {
-                id:existingUser.id,
+                id: existingUser.id,
                 ...user
             });
             userInfo.value = user;
@@ -26,7 +26,7 @@ export const useAppStore = defineStore("app", () => {
     };
     const init = async (db: DatabaseManager) => {
         instance.value = db
-        userInfo.value = await getUserInfo();
+        await getUserInfo();
     };
     return {
         userInfo,

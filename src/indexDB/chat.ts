@@ -32,7 +32,6 @@ export const Chat: StoreConfig = {
     ],
 };
 export type ChatItem = ChatCompletionMessageParam & {
-    index: number;
     time?: string;
 };
 export type chatListType = ChatItem[];

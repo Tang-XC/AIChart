@@ -6,7 +6,7 @@
 </template>
 <script setup lang="ts">
 import { computed, onMounted } from "vue";
-import { MessageItemProps, MessageItemEmits, MessageTypeIcon, MessageTypeIconColor } from "./type";
+import { MessageItemProps, MessageItemEmits, MessageTypeIcon, MessageTypeIconColor, MESSAGE_TYPE_CLASS_MAP } from "./type";
 import { SvgIcon } from "../SvgIcon";
 const props = withDefaults(defineProps<MessageItemProps>(), {
     type: "info",
@@ -17,7 +17,7 @@ const props = withDefaults(defineProps<MessageItemProps>(), {
 const emit = defineEmits<MessageItemEmits>();
 const classes = computed(() => {
     const classes = ["alert"];
-    if (props.type) classes.push(`alert-${props.type}`);
+    if (props.type) classes.push(MESSAGE_TYPE_CLASS_MAP[props.type]);
     return classes.join(" ");
 });
 onMounted(() => {

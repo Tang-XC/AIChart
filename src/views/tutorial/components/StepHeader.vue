@@ -1,6 +1,6 @@
 <template>
     <div class="text-center">
-        <div class="avatar placeholder mb-4">
+        <div class="avatar placeholder mb-4" v-if="icon">
             <div :class="avatarClass">
                 <span class="text-2xl">{{ icon }}</span>
             </div>
@@ -12,7 +12,7 @@
 
 <script setup lang="ts">
 interface Props {
-    icon: string;
+    icon?: string;
     title: string;
     description: string;
     avatarClass?: string;
@@ -20,7 +20,7 @@ interface Props {
 }
 
 withDefaults(defineProps<Props>(), {
-    avatarClass: "bg-primary text-primary-content rounded-full w-16",
-    titleClass: "text-2xl font-semibold mb-2"
+    avatarClass: 'bg-primary text-primary-content rounded-full w-16',
+    titleClass: 'text-2xl font-semibold mb-2',
 });
 </script>

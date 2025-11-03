@@ -1,15 +1,8 @@
 <template>
-    <div class="inline-block">
+    <div class="inline-block" :style="{ width: inputWidth }">
         <legend class="fieldset-legend mb-2" v-if="isLabel">{{ label }}</legend>
-        <input
-            type="text"
-            v-model="model"
-            :placeholder="placeholder"
-            :class="classes"
-            :style="{ width: inputWidth }"
-            @change="handleChange"
-            @focus="handleFocus"
-            @blur="handleBlur" />
+        <input type="text" v-model="model" :placeholder="placeholder" :class="classes" style="width: 100%;"
+            @change="handleChange" @focus="handleFocus" @blur="handleBlur" />
         <p class="text-left mt-1 text-red-500" v-if="isError">{{ getError }}</p>
     </div>
 </template>

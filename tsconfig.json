@@ -17,7 +17,9 @@
     },
     "include": [
         "src/**/*",
-        "src/**/*.vue"
+        "src/**/*.vue",
+        "interface.d.ts",
+        "forge.env.d.ts"
     ],
     "exclude": [
         "**/*.test.*",

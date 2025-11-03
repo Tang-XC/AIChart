@@ -1,21 +1,22 @@
-import { defineStore } from "pinia";
-import { ref } from "vue";
+import { defineStore } from 'pinia';
+import { ref } from 'vue';
 import {
     DatabaseManager,
     User as userSchema,
     Chat as chatSchema,
     Setting as settingSchema,
-} from "../indexDB";
+    Provider as providerSchema,
+} from '../indexDB';
 
-export const useDatabaseStore = defineStore("database", () => {
+export const useDatabaseStore = defineStore('database', () => {
     const instance = ref<DatabaseManager>(null);
     const isInitialized = ref(false);
     const init = async (): Promise<DatabaseManager> => {
         if (!instance.value || !isInitialized.value) {
             instance.value = new DatabaseManager({
-                name: "AIChatDB",
+                name: 'AIChatDB',
                 version: 1,
-                stores: [userSchema, chatSchema, settingSchema],
+                stores: [userSchema, chatSchema, settingSchema, providerSchema],
             });
             await instance.value.init();
             isInitialized.value = true;

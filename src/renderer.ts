@@ -38,7 +38,7 @@ app.use(store);
 app.use(components);
 
 
-initializeApp().then(()=>{
+initializeApp().then(() => {
     app.use(router);
     app.mount("#app");
 })

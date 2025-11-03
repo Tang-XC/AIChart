@@ -1,8 +1,11 @@
-import {BaseProvider} from "./baseProvider";
-import {OpenaiProvider} from "./openaiProvider";
+import { BaseProvider } from './baseProvider';
+import { OpenaiProvider, OpenAIConfig } from './openaiProvider';
 
-export function createProvider(providerName:string,config:any):BaseProvider {
-    switch(providerName){
+export function createProvider(
+    providerName: string,
+    config: any | OpenAIConfig
+): BaseProvider {
+    switch (providerName) {
         case 'qwen':
             return new OpenaiProvider(config);
         case 'gpt':

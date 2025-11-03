@@ -1,4 +1,4 @@
-import { DatabaseConfig,FieldConfigs } from "./type";
+import { DatabaseConfig, FieldConfigs } from './type';
 export class DatabaseManager {
     public dbName: string;
     public version: number;
@@ -53,7 +53,7 @@ export class DatabaseManager {
         operation: (store: IDBObjectStore) => IDBRequest<T>
     ): Promise<T> {
         if (!this.db) {
-            throw new Error("Database not initialized");
+            throw new Error('Database not initialized');
         }
         return new Promise((resolve, reject) => {
             // 创建事务,参数1:存储对象,参数2:事务模式
@@ -68,36 +68,68 @@ export class DatabaseManager {
     }
 
     async add<T>(storeName: string, data: T): Promise<void> {
-        await this.withTransaction(storeName, "readwrite", (store) => store.add(data));
+        await this.withTransaction(storeName, 'readwrite', (store) =>
+            store.add(data)
+        );
     }
     async get<T>(storeName: string, key: IDBValidKey): Promise<T | undefined> {
-        return await this.withTransaction(storeName, "readonly", (store) => store.get(key));
+        return await this.withTransaction(storeName, 'readonly', (store) =>
+            store.get(key)
+        );
     }
-    async getByField<T>(storeName: string, fieldName: string, fieldValue: any): Promise<T | undefined> {
-        return await this.withTransaction(storeName, "readonly", (store) => {
+    async getByField<T>(
+        storeName: string,
+        fieldName: string,
+        fieldValue: any
+    ): Promise<T | undefined> {
+        return await this.withTransaction(storeName, 'readonly', (store) => {
             const index = store.index(fieldName);
             return index.get(fieldValue);
         });
     }
-    async getByFields<T>(storeName: string, fields: FieldConfigs): Promise<T | undefined> {
-        // 按照fields 内的条件与运算查询
-        const query = fields.map(field => `${field.fieldName} = ${field.fieldValue}`).join(" AND ");
-        return await this.withTransaction(storeName, "readonly", (store) => {
-            const index = store.index(query);
-            return index.get(query);
-        });
+    async getByFields<T extends Record<string, any>>(
+        storeName: string,
+        fields: FieldConfigs
+    ): Promise<T[] | undefined> {
+        const allData = await this.getAll<T>(storeName);
+        return allData.filter((item) =>
+            fields.every((field) => item[field.fieldName] === field.fieldValue)
+        );
     }
     async update<T>(storeName: string, data: T): Promise<void> {
-        await this.withTransaction(storeName, "readwrite", (store) => store.put(data));
+        console.log('storeName', storeName)
+        console.log('data', data)
+        await this.withTransaction(storeName, 'readwrite', (store) =>
+            store.put(data)
+        );
+    }
+    async bulkUpdate<T>(storeName: string, dataList: T[]): Promise<void> {
+        dataList.forEach(async (data) => {
+            await this.withTransaction(storeName, 'readwrite', (store) =>
+                store.put(data)
+            );
+        })
     }
     async delete(storeName: string, key: IDBValidKey): Promise<void> {
-        await this.withTransaction(storeName, "readwrite", (store) => store.delete(key));
+        await this.withTransaction(storeName, 'readwrite', (store) =>
+            store.delete(key)
+        );
     }
-    async getAll<T extends Record<string, any>>(storeName: string,key?: string): Promise<T[]> {
-        const results = await this.withTransaction(storeName, "readonly", (store) => store.getAll());
+    async getAll<T extends Record<string, any>>(
+        storeName: string,
+        key?: string
+    ): Promise<T[]> {
+        const results = await this.withTransaction(
+            storeName,
+            'readonly',
+            (store) => store.getAll()
+        );
         // 如果有key，则按照key排序
-        if(key){
-            return results.sort((a: T, b: T) =>  new Date(a[key]).getTime() - new Date(b[key]).getTime());
+        if (key) {
+            return results.sort(
+                (a: T, b: T) =>
+                    new Date(a[key]).getTime() - new Date(b[key]).getTime()
+            );
         }
         return results;
     }
@@ -107,11 +139,11 @@ export class DatabaseManager {
         key: IDBValidKey
     ): Promise<T | undefined> {
         if (!this.db) {
-            throw new Error("Database not initialized");
+            throw new Error('Database not initialized');
         }
         return new Promise((resolve, reject) => {
             // 创建事务
-            const transaction = this.db!.transaction([storeName], "readonly");
+            const transaction = this.db!.transaction([storeName], 'readonly');
             const store = transaction.objectStore(storeName);
             // 获取索引
             const index = store.index(indexName);

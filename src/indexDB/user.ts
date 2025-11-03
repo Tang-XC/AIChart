@@ -1,33 +1,27 @@
-import { StoreConfig } from "./type";
+import { StoreConfig } from './type';
 export const User: StoreConfig = {
-    name: "users",
-    keyPath: "id",
+    name: 'users',
+    keyPath: 'id',
     indexes: [
         {
-            name: "id",
-            keyPath: "id",
+            name: 'id',
+            keyPath: 'id',
             unique: true,
         },
         {
-            name: "nickname",
-            keyPath: "nickname",
+            name: 'nickname',
+            keyPath: 'nickname',
             unique: false,
         },
         {
-            name: "phone",
-            keyPath: "phone",
-            unique: true,
-        },
-        {
-            name: "avatar",
-            keyPath: "avatar",
+            name: 'avatar',
+            keyPath: 'avatar',
             unique: false,
-        }
+        },
     ],
 };
 export interface UserType {
     id?: string;
     nickname: string;
-    phone: string;
     avatar?: string;
 }
