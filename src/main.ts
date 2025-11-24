@@ -15,6 +15,10 @@ const createWindow = () => {
         width: 1200,
         height: 800,
         resizable: false,
+        // 隐藏标题栏
+        titleBarStyle: 'hidden',
+        // windows/linux 中导出控制栏功能
+        ...(process.platform !== 'darwin' ? { titleBarOverlay: true } : {}),
         webPreferences: {
             preload: path.join(__dirname, 'preload.js'),
         },
