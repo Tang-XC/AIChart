@@ -8,6 +8,7 @@ import { Modal } from './Modal/index';
 import { SelectInput } from './SelectInput/index';
 import { FileInput } from './FileInput';
 import { Tabs, TabItem } from './Tabs';
+import { Table } from './Table';
 import { App } from 'vue';
 export default {
     install: (app: App) => {
@@ -22,5 +23,6 @@ export default {
         app.component('Message', Message);
         app.component('Tabs', Tabs);
         app.component('TabItem', TabItem);
+        app.component('Table', Table);
     },
 };

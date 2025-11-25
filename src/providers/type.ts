@@ -1,9 +1,14 @@
+export interface ProviderModel {
+    name: string;
+    desc: string;
+    apiKey?: string;
+}
 export interface ProviderProps {
-    id: string;
+    id?: string;
     name: string;
     title: string;
     desc: string;
-    models: string[];
+    models: ProviderModel[];
     avatar: string;
     baseUrl: string;
 }

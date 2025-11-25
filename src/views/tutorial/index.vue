@@ -1,6 +1,8 @@
 <template>
-    <div class="min-h-screen flex items-center justify-center p-4 relative transition-all duration-[2000ms] ease-in-out"
-        :class="currentStepBackground">
+    <div
+        class="min-h-screen flex items-center justify-center p-4 relative transition-all duration-[2000ms] ease-in-out"
+        :class="currentStepBackground"
+    >
         <div class="w-full max-w-2xl relative z-20 relative">
             <div class="absolute right-0 top-0 z-0 pointer-events-none translate-x-[50%] translate-y-[-22%]">
                 <div class="relative transform transition-all duration-500 ease-out">
@@ -14,16 +16,15 @@
                     </div>
                     <!-- 主数字 -->
                     <div
-                        class="absolute top-0 left-0 text-[24rem] font-black text-transparent bg-clip-text bg-gradient-to-br from-primary/50 to-secondary/50 select-none transition-all duration-500">
+                        class="absolute top-0 left-0 text-[24rem] font-black text-transparent bg-clip-text bg-gradient-to-br from-primary/50 to-secondary/50 select-none transition-all duration-500"
+                    >
                         {{ currentStep }}
                     </div>
                 </div>
             </div>
             <div class="mb-8">
                 <div class="flex justify-between items-center mb-4">
-                    <h1 class="text-3xl font-bold text-base-content">
-                        欢迎使用 AIChat
-                    </h1>
+                    <h1 class="text-3xl font-bold text-base-content">欢迎使用 AIChat</h1>
                 </div>
                 <Progress :current-step="currentStep" :total-steps="totalSteps" />
             </div>
@@ -31,9 +32,12 @@
             <div class="card bg-base-100 shadow-xl overflow-hidden">
                 <div class="card-body p-8 relative">
                     <div class="relative overflow-hidden">
-                        <div class="flex transition-transform duration-500 ease-in-out" :style="{
-                            transform: `translateX(-${(currentStep - 1) * 100}%)`,
-                        }">
+                        <div
+                            class="flex transition-transform duration-500 ease-in-out"
+                            :style="{
+                                transform: `translateX(-${(currentStep - 1) * 100}%)`,
+                            }"
+                        >
                             <div class="w-full flex-shrink-0 px-2">
                                 <IntroduceStep />
                             </div>
@@ -41,8 +45,11 @@
                                 <StepTwo v-model="userInfo.nickname" />
                             </div>
                             <div class="w-full flex-shrink-0 px-2">
-                                <StepThree v-model:selected-avatar="userInfo.avatar" :avatar-options="avatarOptions"
-                                    :alt-text="userInfo.nickname" />
+                                <StepThree
+                                    v-model:selected-avatar="userInfo.avatar"
+                                    :avatar-options="avatarOptions"
+                                    :alt-text="userInfo.nickname"
+                                />
                             </div>
                             <div class="w-full flex-shrink-0 px-2">
                                 <StepFour v-model="settingInfo" />
@@ -57,8 +64,9 @@
                     <div class="flex justify-between mt-8">
                         <Button v-if="currentStep > 1" @click="prevStep" effect="outline">上一步</Button>
                         <div v-else></div>
-                        <Button v-if="currentStep < totalSteps" @click="nextStep" type="primary"
-                            :disabled="!canProceed">下一步</Button>
+                        <Button v-if="currentStep < totalSteps" @click="nextStep" type="primary" :disabled="!canProceed"
+                            >下一步</Button
+                        >
                         <Button :loading="btnLoading" v-else @click="completeSetup" type="success">开始使用</Button>
                     </div>
                 </div>
@@ -70,11 +78,7 @@
 <script setup lang="ts">
 import { ref, computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-import {
-    useAppStore,
-    useProviderStore,
-    useSettingStore,
-} from '@/store';
+import { useAppStore, useProviderStore, useSettingStore } from '@/store';
 import Progress from './components/Progress.vue';
 import CompletionStep from './components/steps/completionStep.vue';
 import IntroduceStep from './components/steps/introduceStep.vue';
@@ -188,18 +192,16 @@ const initializeUser = async (): Promise<boolean> => {
 const initializeSettings = async (): Promise<boolean> => {
     try {
         btnLoading.value = true;
-        const currentProvider = await providerStore.getProviderById(settingInfo.value.model)
         await settingStore.setSetting({
             ...settingStore.setting,
             userId: appStore.userInfo.id,
             apiKey: settingInfo.value.apiKey,
             model: settingInfo.value.model,
         });
-        await providerStore.updateSameProvidersApiKey(
-            currentProvider.provider,
-            settingInfo.value.apiKey,
-            appStore.userInfo.id,
-        );
+        await providerStore.updateApiKey({
+            name: settingInfo.value.model,
+            apiKey: settingInfo.value.apiKey,
+        });
     } catch (error) {
         console.error(error);
         return false;
@@ -207,7 +209,7 @@ const initializeSettings = async (): Promise<boolean> => {
         btnLoading.value = false;
     }
     return true;
-}
+};
 
 const completeSetup = async () => {
     router.push('/chat');

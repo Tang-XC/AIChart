@@ -68,20 +68,12 @@ export class DatabaseManager {
     }
 
     async add<T>(storeName: string, data: T): Promise<void> {
-        await this.withTransaction(storeName, 'readwrite', (store) =>
-            store.add(data)
-        );
+        await this.withTransaction(storeName, 'readwrite', (store) => store.add(data));
     }
     async get<T>(storeName: string, key: IDBValidKey): Promise<T | undefined> {
-        return await this.withTransaction(storeName, 'readonly', (store) =>
-            store.get(key)
-        );
+        return await this.withTransaction(storeName, 'readonly', (store) => store.get(key));
     }
-    async getByField<T>(
-        storeName: string,
-        fieldName: string,
-        fieldValue: any
-    ): Promise<T | undefined> {
+    async getByField<T>(storeName: string, fieldName: string, fieldValue: any): Promise<T | undefined> {
         return await this.withTransaction(storeName, 'readonly', (store) => {
             const index = store.index(fieldName);
             return index.get(fieldValue);
@@ -92,52 +84,28 @@ export class DatabaseManager {
         fields: FieldConfigs
     ): Promise<T[] | undefined> {
         const allData = await this.getAll<T>(storeName);
-        return allData.filter((item) =>
-            fields.every((field) => item[field.fieldName] === field.fieldValue)
-        );
+        return allData.filter((item) => fields.every((field) => item[field.fieldName] === field.fieldValue));
     }
     async update<T>(storeName: string, data: T): Promise<void> {
-        console.log('storeName', storeName)
-        console.log('data', data)
-        await this.withTransaction(storeName, 'readwrite', (store) =>
-            store.put(data)
-        );
+        await this.withTransaction(storeName, 'readwrite', (store) => store.put(data));
     }
     async bulkUpdate<T>(storeName: string, dataList: T[]): Promise<void> {
         dataList.forEach(async (data) => {
-            await this.withTransaction(storeName, 'readwrite', (store) =>
-                store.put(data)
-            );
-        })
+            await this.withTransaction(storeName, 'readwrite', (store) => store.put(data));
+        });
     }
     async delete(storeName: string, key: IDBValidKey): Promise<void> {
-        await this.withTransaction(storeName, 'readwrite', (store) =>
-            store.delete(key)
-        );
+        await this.withTransaction(storeName, 'readwrite', (store) => store.delete(key));
     }
-    async getAll<T extends Record<string, any>>(
-        storeName: string,
-        key?: string
-    ): Promise<T[]> {
-        const results = await this.withTransaction(
-            storeName,
-            'readonly',
-            (store) => store.getAll()
-        );
+    async getAll<T extends Record<string, any>>(storeName: string, key?: string): Promise<T[]> {
+        const results = await this.withTransaction(storeName, 'readonly', (store) => store.getAll());
         // 如果有key，则按照key排序
         if (key) {
-            return results.sort(
-                (a: T, b: T) =>
-                    new Date(a[key]).getTime() - new Date(b[key]).getTime()
-            );
+            return results.sort((a: T, b: T) => new Date(a[key]).getTime() - new Date(b[key]).getTime());
         }
         return results;
     }
-    async getByIndex<T>(
-        storeName: string,
-        indexName: string,
-        key: IDBValidKey
-    ): Promise<T | undefined> {
+    async getByIndex<T>(storeName: string, indexName: string, key: IDBValidKey): Promise<T | undefined> {
         if (!this.db) {
             throw new Error('Database not initialized');
         }

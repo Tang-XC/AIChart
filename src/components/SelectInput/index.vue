@@ -11,11 +11,11 @@
             <option disabled selected>{{ placeholder }}</option>
             <option
                 v-for="option in options"
-                :key="option.value"
-                :value="option.value"
-                :selected="option.value === modelValue"
+                :key="getOptionValue(option)"
+                :value="getOptionValue(option)"
+                :selected="getOptionValue(option) === modelValue"
             >
-                {{ option.label }}
+                {{ getOptionLabel(option) }}
             </option>
         </select>
         <p class="text-left mt-1 text-red-500" v-if="isError">{{ getError }}</p>
@@ -33,6 +33,10 @@ const props = withDefaults(defineProps<SelectInputProps>(), {
     width: '300px',
     size: 'md',
     ghost: false,
+    defaultKey: {
+        label: 'label',
+        value: 'value',
+    },
 });
 const emits = defineEmits<SelectInputEmits>();
 const error = ref<Set<string>>(new Set());
@@ -79,5 +83,11 @@ const handleBlur = function () {
 const handleFocus = function () {
     emits('focus', model.value);
     clearError();
+};
+const getOptionLabel = function (option: any) {
+    return option[props.defaultKey.label];
+};
+const getOptionValue = function (option: any) {
+    return option[props.defaultKey.value];
 };
 </script>

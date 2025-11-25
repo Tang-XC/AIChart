@@ -14,23 +14,13 @@ export const Provider: StoreConfig = {
             unique: false,
         },
         {
-            name: 'avatar',
-            keyPath: 'avatar',
+            name: 'name',
+            keyPath: 'name',
             unique: false,
         },
         {
-            name: 'provider',
-            keyPath: 'provider',
-            unique: false,
-        },
-        {
-            name: 'model',
-            keyPath: 'model',
-            unique: false,
-        },
-        {
-            name: 'apiKey',
-            keyPath: 'apiKey',
+            name: 'title',
+            keyPath: 'title',
             unique: false,
         },
         {
@@ -39,19 +29,40 @@ export const Provider: StoreConfig = {
             unique: false,
         },
         {
+            name: 'models',
+            keyPath: 'models',
+            unique: false,
+        },
+        {
+            name: 'avatar',
+            keyPath: 'avatar',
+            unique: false,
+        },
+        {
             name: 'baseUrl',
             keyPath: 'baseUrl',
             unique: false,
-        }
+        },
+        {
+            name: 'apiKey',
+            keyPath: 'apiKey',
+            unique: false,
+        },
     ],
 };
+export interface ProviderModel {
+    name: string;
+    desc: string;
+    apiKey?: string;
+}
 export interface ProviderType {
     id?: string;
     userId: string;
-    avatar: string;
-    provider: string;
-    model: string;
-    apiKey: string;
+    name: string;
+    title: string;
     desc: string;
+    models: ProviderModel[];
+    avatar: string;
     baseUrl: string;
+    apiKey: string;
 }

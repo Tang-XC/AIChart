@@ -3,24 +3,16 @@
         <aside class="w-1/4 h-full p-4 flex flex-col justify-between">
             <div class="overflow-y-auto mb-4">
                 <ChatHistory @change="scrollToBottom" />
-                <button
-                    class="btn btn-neutral btn-dash w-full !mt-2 border-primary"
-                    @click="appendNewChat"
-                >
+                <button class="btn btn-neutral btn-dash w-full !mt-2 border-primary" @click="appendNewChat">
                     <SvgIcon name="add" color="var(--color-primary)" />新对话
                 </button>
             </div>
             <div>
-                <SvgIcon
-                    name="settings"
-                    size="1.4rem"
-                    class="cursor-pointer"
-                    @click="handleShowSetting"
-                />
+                <SvgIcon name="settings" size="1.4rem" class="cursor-pointer" @click="handleShowSetting" />
                 <Modal
                     v-model="isShowSetting"
                     title="系统设置"
-                    width="38rem"
+                    width="52rem"
                     :showCloseButton="false"
                     :showOkButton="false"
                 >
@@ -29,9 +21,7 @@
             </div>
         </aside>
         <div class="divider divider-horizontal mx-0 !w-0"></div>
-        <section
-            class="w-full h-full flex-1 p-4 flex flex-col justify-center items-center"
-        >
+        <section class="w-full h-full flex-1 p-4 flex flex-col justify-center items-center">
             <div
                 class="w-full flex-1 overflow-y-auto"
                 v-if="isShowChatList"
@@ -66,12 +56,7 @@ import ChatInput from './components/chatInput/index.vue';
 import ChatHistory from './components/chatHistory/index.vue';
 import Setting from './components/setting/index.vue';
 import { SvgIcon } from '@/components/SvgIcon';
-import {
-    useSettingStore,
-    useAppStore,
-    useChatStore,
-    useProviderStore,
-} from '@/store';
+import { useSettingStore, useAppStore, useChatStore, useProviderStore } from '@/store';
 import { ProviderType } from '@/indexDB/provider';
 import { ChatItem } from '@/indexDB/chat';
 import type { ChatCompletionContentPart } from 'openai/resources/chat/completions';
@@ -110,7 +95,12 @@ const handleScroll = () => {
 const handleSend = async (words: string) => {
     isAnswering.value = true;
     const providerInfo = getProvider();
-    const model = getModel();
+    if (!providerInfo) {
+        console.error('Provider not found');
+        isAnswering.value = false;
+        return;
+    }
+    const model = settingStore.setting.model;
     const contentDetail: string | Array<ChatCompletionContentPart> = image.value
         ? [
               {
@@ -132,7 +122,7 @@ const handleSend = async (words: string) => {
     };
     chatStore.appendChatContent(content);
     window.electronAPI.startChat({
-        provider: providerInfo.provider,
+        provider: providerInfo.name,
         apiKey: settingStore.setting.apiKey,
         baseUrl: providerInfo.baseUrl,
         model: model,
@@ -140,20 +130,10 @@ const handleSend = async (words: string) => {
     });
     image.value = '';
 };
-const getModel = (): string => {
-    const modelId = settingStore.setting.model;
-    const model = providerStore.getModel(modelId);
-    return model;
-};
-const getProvider = (): ProviderType => {
-    const model = getModel();
-    const provider = providerStore.providers.find(
-        (item) => item.model === model
-    );
-    if (provider) {
-        return provider;
-    }
-    return null;
+const getProvider = (): ProviderType | null => {
+    const model = settingStore.setting.model;
+    const provider = providerStore.getProviderByModel(model);
+    return provider;
 };
 const scrollToBottom = () => {
     if (!isAutoScroll.value) return;

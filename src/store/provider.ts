@@ -1,31 +1,22 @@
-import { computed, ref } from 'vue';
+import { computed, ref, toRaw } from 'vue';
 import { defineStore } from 'pinia';
-import { ProviderProps } from '@/providers/type';
 
-import {
-    DatabaseManager,
-    ProviderType,
-    Provider as ProviderSchema,
-} from '../indexDB';
+import { DatabaseManager, ProviderType, Provider as ProviderSchema } from '../indexDB';
 import { Providers as baseProviders } from '@/providers/providers';
 import { generateRandomString } from '@/utils/tools';
+import { ProviderModel } from '@/providers/type';
 
 export const useProviderStore = defineStore('provider', () => {
     const providers = ref<ProviderType[]>([]);
     const instance = ref<DatabaseManager | null>(null);
     const models = computed(() => {
-        return providers.value.map(item => ({
-            label: item.model,
-            value: item.id
-        }))
-    })
-    const getModel = (id: string) => {
-        const model = providers.value.find(item => item.id === id);
-        return model ? model.model : '';
-    }
-    const getProvidersByUserId = async (
-        userId: string
-    ): Promise<ProviderType[] | null> => {
+        let allModels: ProviderModel[] = [];
+        providers.value.forEach((provider) => {
+            allModels = allModels.concat(provider.models.map((model) => ({ ...model, apiKey: provider.apiKey })));
+        });
+        return allModels;
+    });
+    const getProvidersByUserId = async (userId: string): Promise<ProviderType[] | null> => {
         const result = await instance.value.getByFields(ProviderSchema.name, [
             {
                 fieldName: 'userId',
@@ -35,15 +26,22 @@ export const useProviderStore = defineStore('provider', () => {
         providers.value = result as ProviderType[];
         return providers.value;
     };
-    const getProviderById = async (
-        id: string
-    ): Promise<ProviderType | null> => {
-        const provider: ProviderType = await instance.value.getByField(
-            ProviderSchema.name,
-            'id',
-            id
-        );
-        return provider || null;
+    const getProviderById = async (id: string): Promise<ProviderType | null> => {
+        console.log('getProviderById', id);
+        const result = await instance.value.getByField(ProviderSchema.name, 'id', id);
+        return (result as ProviderType) || null;
+    };
+    const getProviderByModel = (modelName: string): ProviderType | null => {
+        let currentProvider = null;
+        let allProviders = toRaw(providers.value);
+        allProviders.forEach((provider) => {
+            provider.models.forEach((model) => {
+                if (model.name === modelName) {
+                    currentProvider = provider;
+                }
+            });
+        });
+        return currentProvider;
     };
     const addProvider = async (providerParams: ProviderType, callback?: () => void) => {
         const params = {
@@ -53,60 +51,66 @@ export const useProviderStore = defineStore('provider', () => {
         await instance.value.add(ProviderSchema.name, params);
         callback();
     };
-    const updateProvider = async (providerParams: ProviderType) => {
-        if (!providerParams.id) {
+    const setProvider = async (providerParams: ProviderType) => {
+        if (providerParams.id) {
             const existingProvider = await getProviderById(providerParams.id);
             if (!existingProvider) {
                 await addProvider(providerParams);
                 return;
             }
-            await instance.value.update(ProviderSchema.name, providerParams);
-            return;
+            console.log('旧数据', existingProvider);
+            console.log('新数据', providerParams);
+            await instance.value.update(ProviderSchema.name, {
+                ...existingProvider,
+                ...providerParams,
+            });
+            return providerParams.id;
         } else {
-            await addProvider(providerParams);
+            return await addProvider(providerParams);
         }
     };
-    const updateSameProvidersApiKey = (provider: string, apiKey: string, userId: string) => {
-        const sameProviders = providers.value.filter(item => item.provider === provider);
-        instance.value.bulkUpdate<ProviderType>(ProviderSchema.name, sameProviders.map(item => ({
-            ...item,
-            apiKey: apiKey,
-        })));
-        getProvidersByUserId(userId);
+    interface updateApiKeyParams {
+        name: string;
+        apiKey: string;
     }
-    const init = async (db: DatabaseManager, userId: string) => {
-        instance.value = db;
-        await getProvidersByUserId(userId);
-        // 查询是否存在初始化provider，如果没有则初始化
-        baseProviders.forEach((itemP: ProviderProps) => {
-            itemP.models.forEach((itemM) => {
-                if (
-                    providers.value.findIndex(
-                        (item) => item.model === itemM
-                    ) === -1
-                ) {
-                    addProvider({
-                        userId: userId,
-                        avatar: itemP.avatar,
-                        provider: itemP.name,
-                        model: itemM,
-                        apiKey: '',
-                        desc: '',
-                        baseUrl: itemP.baseUrl,
-                    }, () => getProvidersByUserId(userId));
+    const updateApiKey = async (params: updateApiKeyParams) => {
+        let currentProvider = null;
+        let allProviders = toRaw(providers.value);
+        allProviders.forEach((provider) => {
+            provider.models.forEach((model) => {
+                if (model.name === params.name) {
+                    currentProvider = provider;
+                    currentProvider.apiKey = params.apiKey;
                 }
             });
         });
+        if (currentProvider) {
+            await setProvider(currentProvider);
+        }
+    };
+    const init = async (db: DatabaseManager, userId: string) => {
+        instance.value = db;
+        await getProvidersByUserId(userId);
+        if (providers.value.length === 0) {
+            baseProviders.forEach((item) => {
+                addProvider(
+                    {
+                        ...item,
+                        userId: userId,
+                        apiKey: '',
+                    },
+                    () => getProvidersByUserId(userId)
+                );
+            });
+        }
     };
     return {
         providers,
         models,
         init,
-        getModel,
-        getProviderById,
-        getProvidersByUserId,
         addProvider,
-        updateProvider,
-        updateSameProvidersApiKey,
+        updateApiKey,
+        setProvider,
+        getProviderByModel,
     };
 });

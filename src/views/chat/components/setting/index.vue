@@ -13,14 +13,13 @@
         </Tabs>
     </div>
 </template>
-<script setup
-    lang="ts">
-    import BaseSetting from './baseSetting/index.vue';
-    import DataSetting from './dataSetting/index.vue';
-    import { MenuItem } from '@/components/Menu';
-    import { ref } from 'vue';
-    const activeKey = ref('base')
-    const handleMenuSelect = (item: MenuItem) => {
-        activeKey.value = item.key;
-    };
+<script setup lang="ts">
+import BaseSetting from './baseSetting/index.vue';
+import DataSetting from './dataSetting/index.vue';
+import { MenuItem } from '@/components/Menu';
+import { ref } from 'vue';
+const activeKey = ref('base');
+const handleMenuSelect = (item: MenuItem) => {
+    activeKey.value = item.key;
+};
 </script>
