@@ -90,7 +90,7 @@ const handleDeleteConfirm = () => {
     deleteModelOff();
 };
 const handleChange = async (val: string) => {
-    const currentProvider = await providerStore.getProviderById(val);
+    const currentProvider = providerStore.getProviderByModel(val);
     if (currentProvider.apiKey === '') {
         isShowSetting.value = true;
         return;
@@ -102,8 +102,10 @@ const handleChange = async (val: string) => {
     });
 };
 const handleSettingConfirm = async () => {
-    const currentProvider = await providerStore.getProviderById(model.value);
-    await providerStore.updateSameProvidersApiKey(currentProvider.provider, apiKey.value, appStore.userInfo.id);
+    await providerStore.updateApiKey({
+        name: model.value,
+        apiKey: apiKey.value,
+    });
     await settingStore.setSetting({
         ...settingStore.setting,
         model: model.value,

@@ -6,4 +6,6 @@ export interface columns {
 export interface TableProps {
     data: any[];
     columns: columns[];
+    isExpand: boolean
+    childColumns: columns[];
 }

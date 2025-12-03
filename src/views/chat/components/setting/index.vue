@@ -1,5 +1,5 @@
 <template>
-    <div class="w-full h-[20rem] flex">
+    <div class="w-full max-h-[30rem] flex">
         <Tabs v-model="activeKey" type="box">
             <TabItem name="base" label="基础设置">
                 <BaseSetting />

@@ -1,0 +1,29 @@
+name: Local Config
+version: 1.0.0
+schema: v1
+models:
+  - name: Claude 4 Sonnet
+    provider: anthropic
+    model: claude-4-sonnet-latest
+    apiKey: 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
+  - name: qwen3:0.6b
+    provider: ollama
+    model: qwen3:0.6b
+    capabilities:
+      - tool_use
+    promptTemplates:
+      autocomplete: "<|im_start|>system\nYou are a code completion assistant.<|im_end|>\n<|im_start|>user\n<|fim_prefix|>{{{prefix}}}<|fim_suffix|>{{{suffix}}}<|fim_middle|><|im_end|>\n<|im_start|>assistant\n"
+    roles:
+      - autocomplete
+  - name: DeepSeek Reasoner
+    provider: deepseek
+    model: deepseek-reasoner
+    apiKey: sk-f4ea2effe8b54262b401fcf3ad636a4c
+context:
+  - provider: code
+  - provider: docs
+  - provider: diff
+  - provider: terminal
+  - provider: problems
+  - provider: folder
+  - provider: codebase
