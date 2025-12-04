@@ -1,14 +1,18 @@
 <template>
     <div class="inline-block" :style="{ width: inputWidth }">
-        <legend class="fieldset-legend mb-2" v-if="isLabel">{{ label }}</legend>
-        <label :class="classes">
-            <SvgIcon v-if="prefix !== ''" :name="prefix" class="inline-block mr-2" :size="24" />
-            <input ref="inputRef" type="text" :class="{
-                'border-b': ghost,
-            }" v-model="model" :placeholder="placeholder" style="width: 100%" @change="handleChange"
-                @focus="handleFocus" @blur="handleBlur" />
-            <SvgIcon v-if="suffix !== ''" :name="suffix" class="inline-block ml-2" />
-        </label>
+        <fieldset class="fieldset">
+            <legend class="fieldset-legend mb-2" v-if="isLabel">{{ label }}</legend>
+            <label :class="classes" v-if="type !== 'textarea'">
+                <SvgIcon v-if="prefix !== ''" :name="prefix" class="inline-block mr-2" :size="24" />
+                <input ref="inputRef" type="text" :class="{
+                    'border-b': ghost,
+                }" v-model="model" :placeholder="placeholder" style="width: 100%" @change="handleChange"
+                    @focus="handleFocus" @blur="handleBlur" />
+                <SvgIcon v-if="suffix !== ''" :name="suffix" class="inline-block ml-2" />
+            </label>
+            <textarea ref="inputRef" class="textarea h-24" v-model="model" :placeholder="placeholder"
+                style="width: 100%" @change="handleChange" @focus="handleFocus" @blur="handleBlur" v-else></textarea>
+        </fieldset>
         <p class="text-left mt-1 text-red-500" v-if="isError">{{ getError }}</p>
     </div>
 </template>

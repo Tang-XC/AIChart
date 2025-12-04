@@ -9,7 +9,7 @@
                 <FieldInput v-else="isShowSearch" ref="searchRef" v-model="search" prefix="search" :ghost="true"
                     @blur="handleSearchBlur" />
             </div>
-            <Button effect="ghost" @click="handleModify">
+            <Button effect="ghost" @click="handleModify(null)">
                 <SvgIcon name="add" />
             </Button>
         </div>
@@ -21,16 +21,16 @@
             </template>
             <template v-slot:action="{ value, record }">
                 <Button effect="ghost" @click="handleModify(record)">编辑</Button>
-                <Button effect="ghost">删除</Button>
+                <Button effect="ghost" @click="handleDelete(record.id)">删除</Button>
             </template>
         </Table>
     </div>
 </template>
 <script lang="ts" setup>
-import { nextTick, onMounted, ref } from 'vue';
-import { useProviderStore } from '@/store';
+import { nextTick, ref, watch } from 'vue';
+import { useAppStore, useProviderStore } from '@/store';
 import Modify from './modify.vue';
-
+const appStore = useAppStore();
 const providerStore = useProviderStore();
 const columns = [
     {
@@ -69,9 +69,7 @@ const data = ref([]);
 const isShowSearch = ref(false);
 const searchRef = ref();
 const currentItem = ref(null)
-// 转换数据：将 models 属性转换为 children 属性，并递归处理嵌套结构
 const convertData = (data: any[]): any[] => {
-    // 遍历函数
     const traverse = (arrs: any[]): any[] => {
         return arrs.map((item) => {
             const { models, ...rest } = item;
@@ -84,6 +82,9 @@ const convertData = (data: any[]): any[] => {
     };
     return traverse(data);
 };
+const getData = () => {
+    data.value = convertData(providerStore.providers);
+}
 const handleShowSearch = () => {
     isShowSearch.value = true;
     nextTick(() => {
@@ -94,12 +95,31 @@ const handleSearchBlur = () => {
     isShowSearch.value = false;
 };
 const handleModify = (params: any = null) => {
-    currentItem.value = params;
+    if (params) {
+        currentItem.value = params;
+    } else {
+        currentItem.value = {
+            title: '',
+            name: '',
+            avatar: '',
+            baseUrl: '',
+            desc: '',
+            apiKey: '',
+            children: []
+        }
+    }
+}
+const handleDelete = async (id: string) => {
+    await providerStore.deleteProvider(id);
+    await providerStore.getProvidersByUserId(appStore.userInfo.id)
 }
 const clearCurrentItem = () => {
     currentItem.value = null;
 }
-onMounted(() => {
-    data.value = convertData(providerStore.providers);
+watch(() => providerStore.providers, () => {
+    getData();
+}, {
+    immediate: true,
+    deep: true
 });
 </script>

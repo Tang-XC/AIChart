@@ -44,7 +44,7 @@
 </template>
 <script lang="ts" setup>
 import { TableProps } from './type';
-import { onMounted, ref, useSlots } from 'vue';
+import { watch, ref, useSlots } from 'vue';
 
 const props = withDefaults(defineProps<TableProps>(), {
     columns: () => [],
@@ -70,8 +70,8 @@ const getColumnStyle = (column: { width?: number }) => {
     // 如果没有指定宽度，返回空对象，让浏览器自动计算
     return {};
 };
-const handleData = () => {
-    let temp: any[] = JSON.parse(JSON.stringify(props.data))
+const handleData = (data: any[]) => {
+    let temp: any[] = JSON.parse(JSON.stringify(data))
     if (props.isExpand) {
         temp = temp.map(item => ({
             ...item,
@@ -80,8 +80,11 @@ const handleData = () => {
     }
     return temp
 }
-onMounted(() => {
-    dataHandled.value = handleData()
+watch(() => props.data, (newVal) => {
+    dataHandled.value = handleData(newVal)
+}, {
+    immediate: true,
+    deep: true
 })
 </script>
 <style scoped>

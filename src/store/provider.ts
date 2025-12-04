@@ -24,6 +24,7 @@ export const useProviderStore = defineStore('provider', () => {
             },
         ]);
         providers.value = result as ProviderType[];
+        console.log('providers.value', providers.value)
         return providers.value;
     };
     const getProviderById = async (id: string): Promise<ProviderType | null> => {
@@ -49,7 +50,7 @@ export const useProviderStore = defineStore('provider', () => {
             ...providerParams,
         };
         await instance.value.add(ProviderSchema.name, params);
-        callback();
+        if (callback) { callback() }
     };
     const setProvider = async (providerParams: ProviderType) => {
         if (providerParams.id) {
@@ -58,16 +59,18 @@ export const useProviderStore = defineStore('provider', () => {
                 await addProvider(providerParams);
                 return;
             }
-            console.log('旧数据', existingProvider);
-            console.log('新数据', providerParams);
             await instance.value.update(ProviderSchema.name, {
                 ...existingProvider,
                 ...providerParams,
             });
             return providerParams.id;
         } else {
+            console.log("到添加了")
             return await addProvider(providerParams);
         }
+    };
+    const deleteProvider = async (id: string) => {
+        await instance.value.delete(ProviderSchema.name, id);
     };
     interface updateApiKeyParams {
         name: string;
@@ -104,6 +107,8 @@ export const useProviderStore = defineStore('provider', () => {
             });
         }
     };
+
+
     return {
         providers,
         models,
@@ -112,5 +117,7 @@ export const useProviderStore = defineStore('provider', () => {
         updateApiKey,
         setProvider,
         getProviderByModel,
+        getProvidersByUserId,
+        deleteProvider
     };
 });
