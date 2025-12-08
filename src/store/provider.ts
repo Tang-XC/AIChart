@@ -27,7 +27,6 @@ export const useProviderStore = defineStore('provider', () => {
         return providers.value;
     };
     const getProviderById = async (id: string): Promise<ProviderType | null> => {
-        console.log('getProviderById', id);
         const result = await instance.value.getByField(ProviderSchema.name, 'id', id);
         return (result as ProviderType) || null;
     };
@@ -97,9 +96,9 @@ export const useProviderStore = defineStore('provider', () => {
             baseProviders.forEach((item) => {
                 addProvider(
                     {
+                        apiKey: '',
                         ...item,
                         userId: userId,
-                        apiKey: '',
                     },
                     () => getProvidersByUserId(userId)
                 );

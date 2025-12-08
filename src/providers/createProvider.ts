@@ -10,6 +10,8 @@ export function createProvider(
             return new OpenaiProvider(config);
         case 'gpt':
             return new OpenaiProvider(config);
+        case 'deepseek':
+            return new OpenaiProvider(config);
         default:
             throw new Error('未找到对应的Provider');
     }

@@ -5,7 +5,7 @@
                 <!-- <Logo /> -->
             </div>
             <div class="header-nav flex-1 text-center">
-                <Menu :items="navList" :activeKey="activeKey" @select="handleMenuSelect"></Menu>
+                <!-- <Menu :items="navList" :activeKey="activeKey" @select="handleMenuSelect"></Menu> -->
             </div>
             <div class="header-avatar">
                 <UserTag />
@@ -16,41 +16,40 @@
         </main>
     </div>
 </template>
-<script setup
-    lang="ts">
-    import { ref, computed } from "vue";
-    import { useRouter, useRoute } from "vue-router";
-    import { MenuItems, MenuItem } from "../components/Menu";
-    import UserTag from "./components/UserTag.vue";
-    import Logo from "./components/Logo.vue";
+<script setup lang="ts">
+import { ref, computed } from "vue";
+import { useRouter, useRoute } from "vue-router";
+import { MenuItems, MenuItem } from "../components/Menu";
+import UserTag from "./components/UserTag.vue";
+import Logo from "./components/Logo.vue";
 
-    const router = useRouter();
-    const route = useRoute();
+const router = useRouter();
+const route = useRoute();
 
-    const navList = ref<MenuItems>([
-        {
-            key: "/chat",
-            label: "聊天",
-        },
-        {
-            key: "/task",
-            label: "任务",
-        },
-        {
-            key: "/playground",
-            label: "实验",
-        },
-    ]);
+const navList = ref<MenuItems>([
+    {
+        key: "/chat",
+        label: "聊天",
+    },
+    {
+        key: "/task",
+        label: "任务",
+    },
+    {
+        key: "/playground",
+        label: "实验",
+    },
+]);
 
-    // 根据当前路由计算活跃的导航项
-    const activeKey = computed(() => {
-        return route.path;
-    });
+// 根据当前路由计算活跃的导航项
+const activeKey = computed(() => {
+    return route.path;
+});
 
-    // 处理导航点击
-    const handleMenuSelect = (item: MenuItem) => {
-        router.push(item.key);
-    };
+// 处理导航点击
+const handleMenuSelect = (item: MenuItem) => {
+    router.push(item.key);
+};
 </script>
 <style>
 .title-bar {

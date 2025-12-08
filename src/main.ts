@@ -26,19 +26,24 @@ const createWindow = () => {
 
     // 监听startChat事件
     ipcMain.on('startChat', async (event, data: StartChatProps) => {
-        const { provider, apiKey, baseUrl, model, messages } = data;
-        const client = createProvider(provider, {
-            apiKey,
-            baseUrl,
-        });
-        const stream = await client.chat(messages, model);
-        for await (const chunk of stream) {
-            const { is_end, result } = chunk;
-            const content: UniversalChunk = {
-                is_end,
-                result,
-            };
-            mainWindow.webContents.send('update-message', content);
+        console.log('data', data)
+        try {
+            const { provider, apiKey, baseUrl, model, messages } = data;
+            const client = createProvider(provider, {
+                apiKey,
+                baseUrl,
+            });
+            const stream = await client.chat(messages, model);
+            for await (const chunk of stream) {
+                const { is_end, result } = chunk;
+                const content: UniversalChunk = {
+                    is_end,
+                    result,
+                };
+                mainWindow.webContents.send('update-message', content);
+            }
+        } catch (error) {
+            console.log('error', error)
         }
     });
 

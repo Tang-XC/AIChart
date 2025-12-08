@@ -1,19 +1,10 @@
 <template>
     <div>
-        <StepHeader
-            title="设置您的昵称"
-            description="请输入一个您喜欢的昵称，这将作为您在系统中的显示名称"
-            avatar-class="bg-secondary text-secondary-content rounded-full w-16"
-        />
-        <div class="mt-10 w-full text-center">
-            <FieldInput
-                v-model="modelValue"
-                label="昵称"
-                type="text"
-                placeholder="请输入您的昵称"
-                :allowBlank="false"
-                :rules="rules"
-            />
+        <StepHeader title="设置您的昵称" description="请输入一个您喜欢的昵称，这将作为您在系统中的显示名称"
+            avatar-class="bg-secondary text-secondary-content rounded-full w-16" />
+        <div class="mt-10 w-full flex justify-center">
+            <FieldInput v-model="modelValue" label="昵称" type="text" placeholder="请输入您的昵称" :allowBlank="false"
+                :rules="rules" />
         </div>
     </div>
 </template>

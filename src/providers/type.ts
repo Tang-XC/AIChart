@@ -8,6 +8,7 @@ export interface ProviderProps {
     name: string;
     title: string;
     desc: string;
+    apiKey?: string;
     models: ProviderModel[];
     avatar: string;
     baseUrl: string;

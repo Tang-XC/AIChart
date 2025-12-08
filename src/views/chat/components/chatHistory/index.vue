@@ -1,11 +1,8 @@
 <template>
     <div>
-        <ul class="chatHistory list bg-base-100 rounded-box shadow-md">
+        <ul class="chatHistory list bg-base-100 rounded-box shadow-md pb-2">
             <li class="p-4 pb-2 text-xs opacity-60 tracking-wide">历史讨论</li>
-            <li
-                :class="classes(item.key)"
-                v-for="item in chatStore.chatHistory"
-                :key="item.key"
+            <li :class="classes(item.key)" v-for="(item, index) in chatStore.chatHistory" :key="item.key"
                 @click="handleSwitch(item.key)">
                 <div class="list-col-grow truncate">
                     <div class="text-nowrap truncate">{{ item.title }}</div>
@@ -14,18 +11,13 @@
                     </div>
                 </div>
                 <div class="history-item-actions opacity-0">
-                    <Button size="small" effect="ghost" circle @click.stop="deleteModelOn(item.key)">
+                    <Button size="small" effect="ghost" circle @click.stop="deleteModelOn(item.key)" v-if="index !== 0">
                         <SvgIcon name="delete-fill" :size="18" :color="'var(--color-error)'" />
                     </Button>
                 </div>
             </li>
         </ul>
-        <Modal
-            v-model="isShowModal"
-            title="删除讨论"
-            content="确定要删除这条讨论吗？"
-            width="18rem"
-            @confirm="handleDelete"></Modal>
+        <Modal v-model="isShowModal" title="删除讨论" content="确定要删除这条讨论吗？" width="18rem" @confirm="handleDelete"></Modal>
     </div>
 </template>
 <script setup lang="ts">
@@ -37,7 +29,7 @@ const chatStore = useChatStore();
 const isShowModal = ref(false);
 const deleteId = ref("");
 const classes = (id: string) => {
-    const classes = ["hover:bg-indigo-100", "list-row", "cursor-pointer", "history-item"];
+    const classes = ["hover:bg-indigo-100", "list-row", "cursor-pointer", "history-item", 'transition-all'];
     if (id === chatStore.activeChatId) {
         classes.push("chatHistory-item-active");
     }
@@ -84,8 +76,12 @@ onMounted(() => {
 .chatHistory-item-active {
     background-color: var(--color-indigo-400) !important;
     color: var(--color-white);
+    transform: scale(0.94);
 }
+
 .history-item:hover {
+    transform: scale(0.94);
+
     .history-item-actions {
         opacity: 1;
     }

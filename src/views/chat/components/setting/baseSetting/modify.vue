@@ -1,10 +1,5 @@
 <template>
-    <div class="flex flex-col h-[28rem] overflow-hidden">
-        <div class="shadow-bottom">
-            <Button @click="goBack" effect="ghost" icon="back">
-                <SvgIcon name="back" />返回
-            </Button>
-        </div>
+    <div class="flex flex-col h-[26rem] overflow-hidden">
         <div class="px-8 pt-3 pb-6 flex-1 overflow-y-auto">
             <div class="py-4">
                 基本信息
@@ -26,7 +21,7 @@
             <div class="py-4 flex justify-between items-center">
                 <div>模型</div>
                 <div>
-                    <Button effect="ghost" @click="handleAdd">
+                    <Button effect="ghost" @click="handleAdd" circle>
                         <SvgIcon name="add" />
                     </Button>
                 </div>
@@ -70,9 +65,6 @@ const updateIndex = () => {
     }))
     children.value = temp;
 }
-const goBack = function () {
-    emits('callback')
-}
 const handleAdd = () => {
     const newModel = {
         name: '模型名称',
@@ -86,7 +78,7 @@ const handleRemove = (index: number) => {
     updateIndex();
 }
 const handleCancel = () => {
-    goBack();
+    emits('callback')
 }
 const handleSubmit = async () => {
     const { children, ...rest } = formData.value
@@ -97,7 +89,7 @@ const handleSubmit = async () => {
     } as ProviderType
     await providerStore.setProvider(params)
     await providerStore.getProvidersByUserId(appStore.userInfo.id)
-    goBack()
+    emits('callback')
 }
 onMounted(() => {
     updateIndex();
@@ -106,11 +98,6 @@ onMounted(() => {
 <style scoped>
 .shadow-top {
     box-shadow: 0 -24px 24px 0 rgb(255, 255, 255);
-    z-index: 9;
-}
-
-.shadow-bottom {
-    box-shadow: 0 24px 24px 0 rgb(255, 255, 255);
     z-index: 9;
 }
 </style>

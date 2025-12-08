@@ -22,6 +22,7 @@ export interface FieldInputEmits {
     (e: 'change', value: string): void;
     (e: 'blur', value: string): void;
     (e: 'focus', value: string): void;
+    (e: 'enter', value: string): void;
 }
 export const FIELDINPUT_SIZE_CLASS_MAP = {
     xs: 'input-xs',

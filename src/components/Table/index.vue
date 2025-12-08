@@ -15,7 +15,7 @@
                     <template v-for="(item, index) in dataHandled" :key="index">
                         <tr class="hover:bg-base-300">
                             <td v-if="isExpand">
-                                <Button effect="ghost" @click="item.isCollapsed = !item.isCollapsed">
+                                <Button effect="ghost" circle @click="item.isCollapsed = !item.isCollapsed">
                                     <SvgIcon :name="item.isCollapsed ? 'down' : 'right'" />
                                 </Button>
                             </td>

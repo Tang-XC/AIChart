@@ -14,16 +14,8 @@
                 <slot></slot>
                 <div class="modal-action">
                     <div class="w-full flex justify-end" v-if="!hasFooterSlot">
-                        <Button type="primary" @click="handleConfirm" v-if="showOkButton"
-                            >确定</Button
-                        >
-                        <Button
-                            effect="ghost"
-                            class="ml-2"
-                            @click="handleCancel"
-                            v-if="showCloseButton"
-                            >取消</Button
-                        >
+                        <Button effect="ghost" class="ml-2" @click="handleCancel" v-if="showCloseButton">取消</Button>
+                        <Button type="primary" @click="handleConfirm" v-if="showOkButton">确定</Button>
                     </div>
                     <slot name="footer"></slot>
                 </div>

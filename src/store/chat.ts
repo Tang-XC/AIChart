@@ -50,6 +50,7 @@ export const useChatStore = defineStore("chat", () => {
             }
             await instance.value.update(chatSchema.name, chatParams);
             chat.value = chatParams;
+            await getChatHistory()
             return chatParams.id;
         }
         return addChat(chatParams)

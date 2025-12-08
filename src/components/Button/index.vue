@@ -21,7 +21,7 @@ const handleClick = (evt: MouseEvent) => {
     emits('click', evt);
 };
 const classes = computed(() => {
-    const classes = ['btn'];
+    const classes = ['btn', 'w-full', 'min-w-[40px]'];
     if (props.type) classes.push(BUTTON_TYPE_CLASS_MAP[props.type]);
     if (props.size) classes.push(BUTTON_SIZE_CLASS_MAP[props.size]);
     if (props.effect) classes.push(BUTTON_EFFECT_CLASS_MAP[props.effect]);

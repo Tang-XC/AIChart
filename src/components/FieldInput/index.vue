@@ -7,11 +7,12 @@
                 <input ref="inputRef" type="text" :class="{
                     'border-b': ghost,
                 }" v-model="model" :placeholder="placeholder" style="width: 100%" @change="handleChange"
-                    @focus="handleFocus" @blur="handleBlur" />
+                    @focus="handleFocus" @blur="handleBlur" @keyup.enter="handleEnter" />
                 <SvgIcon v-if="suffix !== ''" :name="suffix" class="inline-block ml-2" />
             </label>
             <textarea ref="inputRef" class="textarea h-24" v-model="model" :placeholder="placeholder"
-                style="width: 100%" @change="handleChange" @focus="handleFocus" @blur="handleBlur" v-else></textarea>
+                style="width: 100%" @change="handleChange" @focus="handleFocus" @blur="handleBlur"
+                @keyup.enter="handleEnter" v-else></textarea>
         </fieldset>
         <p class="text-left mt-1 text-red-500" v-if="isError">{{ getError }}</p>
     </div>
@@ -42,7 +43,7 @@ const isError = computed(() => {
     return error.value.size > 0;
 });
 const classes = computed(() => {
-    let classes = ['input', '!outline-0'];
+    let classes = ['input', '!outline-0', 'w-full'];
     if (props.size) classes.push(FIELDINPUT_SIZE_CLASS_MAP[props.size]);
     if (props.ghost) classes.push('input-ghost');
     if (props.suffix || props.prefix) {
@@ -85,6 +86,9 @@ const handleFocus = function () {
 const handleChange = function (e: Event) {
     emits('change', (e.target as HTMLInputElement).value);
 };
+const handleEnter = function (e: Event) {
+    emits('enter', (e.target as HTMLInputElement).value)
+}
 const focus = function () {
     inputRef.value?.focus();
 };

@@ -3,48 +3,30 @@
         <aside class="w-1/4 h-full p-4 flex flex-col justify-between">
             <div class="overflow-y-auto mb-4">
                 <ChatHistory @change="scrollToBottom" />
-                <button class="btn btn-neutral btn-dash w-full !mt-2 border-primary" @click="appendNewChat">
+                <Button class="w-full mt-2" effect="dash" type="primary" @click="appendNewChat">
                     <SvgIcon name="add" color="var(--color-primary)" />新对话
-                </button>
+                </Button>
             </div>
             <div>
                 <SvgIcon name="settings" size="1.4rem" class="cursor-pointer" @click="handleShowSetting" />
-                <Modal
-                    v-model="isShowSetting"
-                    title="系统设置"
-                    width="52rem"
-                    :showCloseButton="false"
-                    :showOkButton="false"
-                >
+                <Modal v-model="isShowSetting" title="系统设置" width="52rem" :showCloseButton="false"
+                    :showOkButton="false">
                     <Setting />
                 </Modal>
             </div>
         </aside>
         <div class="divider divider-horizontal mx-0 !w-0"></div>
         <section class="w-full h-full flex-1 p-4 flex flex-col justify-center items-center">
-            <div
-                class="w-full flex-1 overflow-y-auto"
-                v-if="isShowChatList"
-                ref="chatListWrapRef"
-                @scroll="handleScroll"
-            >
-                <ChatList
-                    ref="chatListRef"
-                    :data="chatStore.chat.content"
-                    :isLoading="isAnswering"
-                    :currentAns="currentAns"
-                />
+            <div class="w-full flex-1 overflow-y-auto" v-if="isShowChatList" ref="chatListWrapRef"
+                @scroll="handleScroll">
+                <ChatList ref="chatListRef" :data="chatStore.chat.content" :isLoading="isAnswering"
+                    :currentAns="currentAns" />
             </div>
             <h1 v-if="!isShowChatList">今天有什么可以帮到你？</h1>
 
             <div class="w-full">
-                <ChatInput
-                    v-model="content"
-                    :image="image"
-                    :isLoading="isAnswering"
-                    @send="handleSend"
-                    @setImage="setImage"
-                />
+                <ChatInput v-model="content" :image="image" :isLoading="isAnswering" @send="handleSend"
+                    @setImage="setImage" />
             </div>
         </section>
     </div>
@@ -103,17 +85,17 @@ const handleSend = async (words: string) => {
     const model = settingStore.setting.model;
     const contentDetail: string | Array<ChatCompletionContentPart> = image.value
         ? [
-              {
-                  type: 'image_url',
-                  image_url: {
-                      url: image.value,
-                  },
-              },
-              {
-                  type: 'text',
-                  text: words,
-              },
-          ]
+            {
+                type: 'image_url',
+                image_url: {
+                    url: image.value,
+                },
+            },
+            {
+                type: 'text',
+                text: words,
+            },
+        ]
         : words;
     const content: ChatItem = {
         role: 'user',
