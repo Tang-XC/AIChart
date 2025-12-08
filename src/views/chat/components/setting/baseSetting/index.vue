@@ -21,7 +21,10 @@
             </template>
             <template v-slot:action="{ value, record }">
                 <Button effect="ghost" @click="handleModify(record)">编辑</Button>
-                <Button effect="ghost" @click="handleDelete(record.id)">删除</Button>
+                <Popconfirm class="inline-block" title="删除" content="删除之后无法恢复，确定要删除吗？"
+                    @confirm="handleDelete(record.id)">
+                    <Button effect="ghost">删除</Button>
+                </Popconfirm>
             </template>
         </Table>
     </div>

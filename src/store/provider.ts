@@ -24,7 +24,6 @@ export const useProviderStore = defineStore('provider', () => {
             },
         ]);
         providers.value = result as ProviderType[];
-        console.log('providers.value', providers.value)
         return providers.value;
     };
     const getProviderById = async (id: string): Promise<ProviderType | null> => {
